@@ -1,0 +1,9 @@
+{
+  "name": "ds",
+  "version": "0.1.0",
+  "description": "Cristian Serrano's design system: tokens, a stylesheet per component, the app shell, the scripts they need, and the checks that hold them to their rules.",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/cristianserran0/ds.git" },
+  "files": ["tokens", "core", "scoped", "icons", "behaviour", "scripts", "README.md", "CHANGELOG.md", "LICENSE"]
+}

@@ -1,0 +1,60 @@
+# ds
+
+The design system behind [cristianserrano.ar](https://cristianserrano.ar), by Cristian Serrano. It is used by three apps there: the pages (Astro), the AI assistant (React), and a private analytics page (plain JavaScript).
+
+Plain CSS in layers, with every value in one place and no framework.
+
+## What is in it
+
+| Folder | What |
+|---|---|
+| `tokens/` | Every value: colour (light and dark), type, space, effects, and the values single components need. Nothing outside this folder states a colour, length, duration, easing or z-index. |
+| `core/` | What any app can use: `base`, `prose`, the components (`button`, `field`, `dropdown`, `modal`, `tooltip`, …) and `shell/`, the page's layout and navigation. |
+| `scoped/` | Built to the same rules, but used by one app so far. Each file says which in its opening comment, and moves to `core/` when a second app needs it. |
+| `icons/` | The icon set as data, drawn by `core/components/Icon.astro`. |
+| `behaviour/` | The scripts the components need: tooltips, the mode button, the side menu, the scrollbar. They know nothing of any app. |
+| `scripts/` | The checks that hold the system to its rules. |
+
+## Rules
+
+- HTML says what things are, CSS decides how they look: a class names what something is, never a look.
+- Every value lives in `tokens/`. Elsewhere only `var()`. Type only through the `--type-*` text styles.
+- Layers, lowest to highest: `tokens, reset, base, prose, layout, components`. A later layer wins whatever the specificity.
+- Text meets 4.5:1 and shapes 3:1, in light and dark. The contrast check reads computed values from a real browser, not parsed CSS.
+- The system reads nothing from the apps that use it.
+
+## Using it
+
+Install from a tag:
+
+```
+npm install github:cristianserran0/ds#v0.1.0
+```
+
+Import the tokens first, then the files you need, in an order that keeps the layers (the site's own entry is [`src/styles/index.css`](https://github.com/cristianserran0/cristianserrano.ar/blob/master/src/styles/index.css)). Declare the layers once, before the imports:
+
+```css
+@layer tokens, reset, base, prose, layout, components;
+@import "ds/tokens/color.css";
+/* … the other tokens, then base, prose, shell, and the components you use */
+```
+
+The app serves Inter (variable) at `/fonts/inter/`; `tokens/type.css` declares the `@font-face`. Inter is under the SIL Open Font License and is not part of this package.
+
+The scripts in `behaviour/` are plain files for the app to serve; mark the header's buttons with `data-nav-action` (and the one that stays on top with `data-nav-top`), and the mode button with `data-scheme-cycle`.
+
+## Checks
+
+From the app's folder:
+
+```
+node node_modules/ds/scripts/check-tokens.mjs src      # values outside tokens/, <style> and style=""
+node node_modules/ds/scripts/check-contrast.mjs        # every text and shape pair, in a real browser
+node node_modules/ds/scripts/snapshot.mjs save a.json  # how every built page renders; then `compare`
+```
+
+The contrast check and the snapshot need Chrome or Chromium.
+
+## Credits and licence
+
+Code: MIT, see `LICENSE`. Icons: Solar, by 480 Design, CC BY 4.0, plus a few drawings of this system's own (listed in `icons/icons.ts`). Type: Inter, SIL Open Font License.
