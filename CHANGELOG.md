@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- The workspace places, sizes, opens, and closes the app beside, and an app only fills
+  the space it gets. `core/workspace/workspace.css` has the rules every app beside had to
+  bring itself.
+- `behaviour/workspace.js`: opening and closing, the separator, the reader's place while
+  the main app changes width, the main app's scroll on reload, and the sheet above a
+  phone's keyboard. `data-remember` on the app beside names what is stored.
+
 ## 0.2.3
 
 - The app beside takes the same gutter as the main one: 16px, and 32px from 520px of its

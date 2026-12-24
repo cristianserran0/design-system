@@ -24,6 +24,21 @@
    scrolling the window, and the second app is a sheet over it. */
 
 @layer layout {
+  /* The app beside, at every width: hidden until it is open. Leaving, it
+     accelerates away, then hides (so it drops out of the tab order). */
+  [data-app="beside"] {
+    position: fixed;
+    z-index: var(--z-app);
+    container: beside / inline-size;   /* its own width decides its layout */
+    visibility: hidden;
+    transition: transform var(--duration-app) var(--ease-exit),
+                visibility var(--duration-instant) linear var(--duration-app);
+  }
+  [beside="open"] [data-app="beside"] {
+    visibility: visible;
+    transition: transform var(--duration-app) var(--ease-enter);
+  }
+
   @media (min-width: 664px) {
     html, body { overflow: hidden; }
 
@@ -88,6 +103,16 @@
       margin-bottom: calc(-1 * var(--header-height));
     }
 
+    /* The second app: at the right, parked off the edge while closed. */
+    [data-app="beside"] {
+      top: var(--frame-gap);
+      right: var(--frame-gap);
+      bottom: var(--frame-gap);
+      width: var(--beside-size);
+      border-radius: var(--radius-app);
+      transform: translateX(calc(100% + var(--frame-gap)));
+    }
+
     /* One plane: the page and the second app sit side by side at the same
        height, so neither may shadow the other. Both shadows are drawn by
        shapes beneath BOTH apps, moving exactly as the apps do; the
@@ -116,7 +141,7 @@
     }
 
     /* while the second app is being resized: everything follows the pointer */
-    [resizing] [data-app="main"],
+    [resizing] [data-app],
     [resizing] body::before,
     [resizing] body::after { transition: none; }
   }
@@ -145,7 +170,33 @@
       visibility: visible;
       transition: opacity var(--duration-app) var(--ease-enter);
     }
+
+    /* The sheet is the whole screen, edge to edge, header included -- no
+       gap, no rounded corners, no shadow: on a phone a floating card only
+       showed slivers of the page round its corners. It still slides in from
+       the right. */
+    [data-app="beside"] {
+      inset: 0;
+      transform: translateX(100%);
+    }
+    /* the page behind is covered, so it stays still: a swipe on the sheet
+       (where nothing in it scrolls, or past its end) would otherwise scroll
+       the page underneath -- the window, on phones */
+    :root[beside="open"],
+    :root[beside="open"] body { overflow: hidden; }
+    /* ...and hidden once the sheet has slid in. iOS draws its toolbar over
+       the page and lets what's under it show through; with the page gone,
+       what shows is the body's background, the sheet's own colour. On
+       closing it's back at once, under the sheet sliding away. */
+    [data-app="main"] { transition: visibility var(--duration-instant) linear; }
+    :root[beside="open"] [data-app="main"] {
+      visibility: hidden;
+      transition: visibility var(--duration-instant) linear var(--duration-app);
+    }
   }
+
+  /* open, at every width: in its place */
+  :root[beside="open"] [data-app="beside"] { transform: none; }
 }
 
 /* Moving between pages: a plain page load, softened by a short cross-fade
@@ -164,7 +215,7 @@
 }
 
 /* ---- resizing the second app ----
-   A handle in the gap between the two apps (the app's script does the
+   A handle in the gap between the two apps (behaviour/workspace.js does the
    dragging). Hover shows the resize cursor at once and, after
    --delay-hint, a thicker accent line down the gap; dragging or keyboard
    focus shows the line straight away. */

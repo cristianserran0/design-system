@@ -5,6 +5,8 @@ system names roles. A product names its own apps and puts them in these roles.
 
 In the code, `core/workspace/` has the workspace, the app, and the nav. An app
 is `data-app="main"` or `data-app="beside"`, and its content is `data-content`.
+`behaviour/workspace.js` opens, closes, and resizes the app beside, and an app asks it
+through `window.Workspace`.
 
 ## In two sentences
 
