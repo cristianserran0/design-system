@@ -21,6 +21,8 @@
                               the main app's scroll: its own, or the window's
                               on phones
      line()                   the top of its reading area, under its header
+     letGo()                  stop keeping the reader's place: something is
+                              about to move them on purpose
 
    data-remember names what is kept in localStorage: NAME is "open" or
    "closed", NAME-width the chosen width. The app sets both on <html> before
@@ -232,6 +234,7 @@
 
   window.Workspace = {
     isOpen: isOpen, setOpen: setOpen, ms: ms, scrolls: scrolls, top: top, scrollTo: scrollTo, line: line,
+    letGo: function () { cancelAnimationFrame(holding); },
     onChange: function (fn) { listeners.push(fn); },
   };
 })();

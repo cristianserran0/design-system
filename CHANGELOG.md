@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- `Workspace.letGo()`: stops keeping the reader's place, for a move made on purpose.
+
 ## 0.3.0
 
 - The workspace places, sizes, opens, and closes the app beside, and an app only fills
