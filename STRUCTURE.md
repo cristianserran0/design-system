@@ -89,10 +89,13 @@ keep working is neither.
 
 - A panel always has a title, even when what it holds has one too. The page
   inside may have no title, or not a precise one.
+- When there is room for only one row, the app's header can carry its content's
+  title and actions. With more room, they move to the content's own header.
 
 **Accessibility**
 
-- A nav item is a link when it goes somewhere, and a button when it opens a panel.
+- A nav item is a link when it has an address, and a button when it does not: one
+  that opens a panel, or a chat.
 - A modal blocks with `inert` on the app it blocks. It does not use
   `showModal()` or `aria-modal`: both say that everything else is unavailable,
   including the apps beside it.

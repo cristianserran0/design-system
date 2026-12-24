@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `STRUCTURE.md`: when a nav item is a link, and one header row for the app and its content.
+- Two comments in `nav.css` put right after the rename.
+
 ## 0.2.0
 
 The code takes the names in `STRUCTURE.md`, and nothing changes on screen.

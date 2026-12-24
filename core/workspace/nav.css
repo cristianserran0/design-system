@@ -1,4 +1,4 @@
-/* The site's navigation: ONE menu, in one of two places.
+/* The app's nav: ONE menu, in one of two places.
 
    <div data-app="main">
      <header class="app-header">
@@ -14,15 +14,15 @@
 
    WIDE (the "side" width of the main app, tokens/space.css): three
    parts. A rail on the left holds the menu; a strip on the right, one
-   button wide, holds the two controls stacked (the one marked data-nav-top, then the mode); the
+   button wide, holds the controls stacked (the one marked data-nav-top first); the
    content area lies between them. The content column is centred in the
    content area, and a wide figure bleeds to its edges, never into the
-   app or the strip. No lines between the three. The menu and the
+   rail or the strip. No lines between the three. The menu and the
    controls stay in place while the page scrolls. (The content area is
-   the `page` container, so every rule that asks the page's width gets
+   the `content` container, so every rule that asks the page's width gets
    the area's.)
 
-   NARROWER -- a laptop, an app beside, a phone: the apps would leave
+   NARROWER -- a laptop, an app beside, a phone: the rail would leave
    wide figures too little room, so the menu moves to a bar along the
    top. On a page of the
    site the pages stay inline while they fit; the ones that do not fit
