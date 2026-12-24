@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
+- A figure with a drawing for narrow pages (`.drawing`, `data-room`) picks it by the
+  app's width. It used `<picture>`, which can only ask for the window's.
 - `STRUCTURE.md`: when a nav item is a link, and one header row for the app and its content.
 - Two comments in `nav.css` put right after the rename.
 

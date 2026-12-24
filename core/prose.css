@@ -167,11 +167,31 @@
     background-image: linear-gradient(var(--fill-subtle), var(--fill-subtle));
   }
 
-  /* A figure drawn for both modes (PieceFigure.astro). Its dark drawing is
-     on trial (styles/tools/experiments.css, "figures"); without it the
-     light one shows in both modes, on the light panel it was drawn for. */
-  .prose picture[data-scheme="dark"] { display: none; }
-  .prose picture[data-scheme="light"] img { color-scheme: light; }
+  /* A figure with more than one drawing. Each .drawing is one mode's, and
+     in it an image can have a second one laid out for a narrow app:
+
+       <figure>
+         <span class="drawing" data-scheme="light">
+           <img data-room="wide" loading="lazy"> <img data-room="narrow" loading="lazy">
+         </span>
+         <span class="drawing" data-scheme="dark"> … </span>
+       </figure>
+
+     All are in the markup and one shows; the others are not read aloud,
+     nor, being lazy, downloaded. (Not <picture>: its media can only ask
+     for the window's width, and an app can be narrow in a wide window.)
+     The dark one is shown by the app; without that the light one shows in
+     both modes, on the light panel it was drawn for. */
+  .prose .drawing { display: contents; }
+  .prose .drawing[data-scheme="dark"] { display: none; }
+  .prose .drawing[data-scheme="light"] img { color-scheme: light; }
+  .prose .drawing > [data-room="narrow"] { display: none; }
+  /* below these widths the smallest labels of the wide drawing would be
+     under about 12px */
+  @container content (max-width: 744px) {
+    .prose .drawing:has(> [data-room="narrow"]) > [data-room="wide"] { display: none; }
+    .prose .drawing > [data-room="narrow"] { display: block; }
+  }
 
   /* A wide figure runs past the text column, centred on it: as wide as
      the room between the menu and the controls allows, less a gutter on
@@ -186,15 +206,21 @@
     box-shadow: var(--shadow-md);
   }
 
-  /* A wide figure with a drawing for small screens (PieceFigure.astro)
-     shows that drawing below 1000px; it is laid out for the column, so
-     there the figure stays in the column. */
+  /* A wide figure's narrow drawing takes over sooner. It is laid out for
+     the column, so there the figure stays in the column. Two conditions,
+     one set of rules each: a small window, and a narrow app in any window. */
   @media (max-width: 1000px) {
-    .prose figure.wide:has(picture) img {
-      width: 100%;
-      max-width: 100%;
-      margin-inline-start: 0;
-    }
+    .prose figure.wide .drawing:has(> [data-room="narrow"]) > [data-room="wide"] { display: none; }
+    .prose figure.wide .drawing > [data-room="narrow"] { display: block; }
+  }
+  @container content (max-width: 800px) {
+    .prose figure.wide .drawing:has(> [data-room="narrow"]) > [data-room="wide"] { display: none; }
+    .prose figure.wide .drawing > [data-room="narrow"] { display: block; }
+  }
+  .prose figure.wide .drawing > [data-room="narrow"] {
+    width: 100%;
+    max-width: 100%;
+    margin-inline-start: 0;
   }
 
   .prose figcaption {

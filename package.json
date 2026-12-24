@@ -1,6 +1,6 @@
 {
   "name": "csds",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Cristian Serrano's design system: tokens, a stylesheet per component, the app shell, the scripts they need, and the checks that hold them to their rules.",
   "license": "MIT",
   "type": "module",
