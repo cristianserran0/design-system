@@ -11,7 +11,7 @@ Plain CSS in layers, with every value in one place and no framework.
 | Folder | What |
 |---|---|
 | `tokens/` | Every value: colour (light and dark), type, space, effects, and the values single components need. Nothing outside this folder states a colour, length, duration, easing or z-index. |
-| `core/` | What any app can use: `base`, `prose`, the components (`button`, `field`, `dropdown`, `modal`, `tooltip`, …) and `shell/`, the page's layout and navigation. |
+| `core/` | What any app can use: `base`, `prose`, the components (`button`, `field`, `dropdown`, `modal`, `tooltip`, …) and `workspace/`, the apps on screen and their navigation. |
 | `scoped/` | Built to the same rules, but used by one app so far. Each file says which in its opening comment, and moves to `core/` when a second app needs it. |
 | `icons/` | The icon set as data, drawn by `core/components/Icon.astro`. |
 | `behaviour/` | The scripts the components need: tooltips, the mode button, the side menu, the scrollbar. They know nothing of any app. |
@@ -30,15 +30,15 @@ Plain CSS in layers, with every value in one place and no framework.
 Install from a tag:
 
 ```
-npm install github:cristianserran0/design-system#v0.1.1
+npm install github:cristianserran0/design-system#v0.2.0
 ```
 
 Import the tokens first, then the files you need, in an order that keeps the layers (the site's own entry is [`src/styles/index.css`](https://github.com/cristianserran0/cristianserrano.ar/blob/master/src/styles/index.css)). Declare the layers once, before the imports:
 
 ```css
 @layer tokens, reset, base, prose, layout, components;
-@import "ds/tokens/color.css";
-/* … the other tokens, then base, prose, shell, and the components you use */
+@import "csds/tokens/color.css";
+/* … the other tokens, then base, prose, workspace, and the components you use */
 ```
 
 The app serves Inter (variable) at `/fonts/inter/`; `tokens/type.css` declares the `@font-face`. Inter is under the SIL Open Font License and is not part of this package.
@@ -50,9 +50,9 @@ The scripts in `behaviour/` are plain files for the app to serve; mark the heade
 From the app's folder:
 
 ```
-node node_modules/ds/scripts/check-tokens.mjs src      # values outside tokens/, <style> and style=""; lists tokens nothing reads
-node node_modules/ds/scripts/check-contrast.mjs        # every text and shape pair, in a real browser
-node node_modules/ds/scripts/snapshot.mjs save a.json  # how every built page renders; then `compare`
+node node_modules/csds/scripts/check-tokens.mjs src      # values outside tokens/, <style> and style=""; lists tokens nothing reads
+node node_modules/csds/scripts/check-contrast.mjs        # every text and shape pair, in a real browser
+node node_modules/csds/scripts/snapshot.mjs save a.json  # how every built page renders; then `compare`
 ```
 
 The contrast check and the snapshot need Chrome or Chromium.

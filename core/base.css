@@ -14,8 +14,7 @@
     font: var(--type-body);
     letter-spacing: var(--type-body-tracking);
   }
-  /* Wrapping: a heading that breaks evens out its lines ("Hi! I'm /
-     Cristian :)", never one word left on its own); a paragraph avoids a
+  /* Wrapping: a heading that breaks evens out its lines (never one word left on its own); a paragraph avoids a
      single word on its last line. Only where text actually wraps. */
   :is(h1, h2, h3, h4) { text-wrap: balance; }
   :is(p, li, dd, figcaption) { text-wrap: pretty; }
@@ -71,8 +70,8 @@
   /* Code: literal text -- a name, a value, a short expression. Inline it
      is a chip inside the sentence; a <pre> is code on its own. Never a
      sign that something can be clicked. Inline code is accent text on
-     the input fill: checked on a panel only, it is not for overlays
-     (ds/scripts/check-contrast.mjs). */
+     the input fill: checked on an app only, it is not for overlays
+     (csds/scripts/check-contrast.mjs). */
   code,
   pre {
     font: var(--type-code);

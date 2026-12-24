@@ -1,7 +1,7 @@
 /* Button: every action on the site that is not a link.
 
    <button class="button" data-type="outlined"><span>Cancel</span></button>
-   <button class="button" data-type="ghost" data-has-text="false" aria-label="Close assistant"><svg …/></button>
+   <button class="button" data-type="ghost" data-has-text="false" aria-label="Close"><svg …/></button>
 
    Its properties:
 
@@ -33,7 +33,7 @@
 
    Not built: a destructive variant. Nothing on the site removes
    anything, and the danger colour is not used for text here
-   (ds/scripts/check-contrast.mjs). */
+   (csds/scripts/check-contrast.mjs). */
 
 @layer components {
   .button {
@@ -112,7 +112,7 @@
   }
   /* an icon-only button that is ON shows its icon filled, not only tinted */
   /* (an icon from the set brings its own filled drawing, icon.css; this
-     fills the site's own outline drawings, e.g. the guide's star) */
+     fills the site's own outline drawings) */
   .button[data-has-text="false"] svg:not(.icon) {
     fill: currentColor;
     fill-opacity: 0;

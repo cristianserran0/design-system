@@ -24,12 +24,12 @@
    How it arrives and leaves is popup.css.
 
    WHERE IT OPENS is said by whoever uses it, since a popover lives in the
-   top layer: an anchor (side-nav.css), or the top and side set by script
-   (the assistant). It is one fixed width, and never wider than the
+   top layer: an anchor (nav.css), or the top and side set by script
+   (a chat). It is one fixed width, and never wider than the
    window less a margin.
 
    The simplest case is a list of places with the one you are on marked
-   (the page menu, the assistant's chats). */
+   (the page menu, a list of chats). */
 
 @layer components {
   .dropdown {

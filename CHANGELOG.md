@@ -1,9 +1,38 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- `STRUCTURE.md`: the names for the large parts of a screen, and the rules between them.
-  The code follows in 0.2.0.
+The code takes the names in `STRUCTURE.md`, and nothing changes on screen.
+Everything here is a breaking rename.
+
+- The package is `csds` (it was `ds`). The repository is `cristianserran0/design-system`.
+- "Panel" was the big container. That is now an app, and "panel" is free for what
+  sits beside an app's content.
+- What only cristianserrano.ar used is no longer here: its closing lines
+  (`.site-footer`) and its grid of case studies (`.projects`).
+
+| Before | Now |
+|---|---|
+| `.page` | `[data-app="main"]` |
+| the app beside it, by its own class | `[data-app="beside"]` |
+| `main` (styled as an element) | `[data-content]` |
+| `<html assistant="open">` | `<html beside="open">` |
+| `.site-header`, `.site-name`, `.site-actions` | `.app-header`, `.app-name`, `.app-actions` |
+| `.page-frame`, `.page-body` | `.app-frame`, `.app-body` |
+| `.site-nav`, `.side-nav` | `.nav-bar`, `.nav-rail` |
+| `.site-links`, `.site-more` | `.nav-links`, `.nav-more` |
+| `.panel-resizer` | `.app-separator` |
+| `.panel-modal` | `.app-modal` |
+| `@container page`, `@container assistant` | `@container content`, `@container beside` |
+| `--duration-panel`, `--radius-panel`, `--z-panel-shadow` | `--duration-app`, `--radius-app`, `--z-app-shadow` |
+| `--assistant-min`, `--assistant-width`, `--assistant-size` | `--beside-min`, `--beside-width`, `--beside-size` |
+| `--panel-min`, `--panel-width` | `--main-min`, `--main-width` |
+| `--z-assistant`, `--page-min-height` | `--z-app`, `--app-min-height` |
+| `--side-nav-width`, `--side-nav-space`, `--z-side-nav` | `--nav-rail-width`, `--nav-rail-space`, `--z-nav-rail` |
+| `--guide-mark`, `--guide-mark-shape` | `--chat-mark`, `--chat-mark-shape` |
+| `--guide-options`, `--guide-option-min`, `--option-text-offset` | `--chat-proposals`, `--chat-proposal-min`, `--chat-proposal-text-offset` |
+| `core/shell/layout.css`, `shell.css`, `side-nav.css` | `core/workspace/app.css`, `workspace.css`, `nav.css` |
+| `behaviour/side-nav.js` | `behaviour/nav.js` |
 
 ## 0.1.1
 

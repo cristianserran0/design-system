@@ -1,29 +1,29 @@
 /* Hide the header while scrolling down, show it again on the way up.
    Follows whichever box scrolls: the window in the plain site, or the page
-   panel when a side panel is open (see ds/core/shell/shell.css). */
+   app when another is beside it (see csds/core/workspace/workspace.css). */
 document.addEventListener('DOMContentLoaded', function () {
-  var header = document.querySelector('.site-header');
-  var page = document.querySelector('.page');
+  var header = document.querySelector('.app-header');
+  var page = document.querySelector('[data-app="main"]');
   if (!header) return;
   var didScroll = false;
   var lastScrollTop = 0;
   var delta = 50;
   var navBarHeight = header.offsetHeight;
 
-  function panelScrolls() { return page && getComputedStyle(page).overflowY === 'auto'; }
+  function appScrolls() { return page && getComputedStyle(page).overflowY === 'auto'; }
   function metrics() {
-    return panelScrolls()
+    return appScrolls()
       ? { top: page.scrollTop, view: page.clientHeight, height: page.scrollHeight }
       : { top: window.pageYOffset || document.documentElement.scrollTop, view: window.innerHeight, height: document.documentElement.scrollHeight };
   }
 
-  // On wide screens the page panel scrolls itself, not the window, and
+  // On wide screens the main app scrolls itself, not the window, and
   // keys like Space or Page Down only scroll what has focus. So a scroll
-  // key pressed with nothing focused first hands focus to the panel; the
+  // key pressed with nothing focused first hands focus to the app; the
   // key's own default action then scrolls it.
   var SCROLL_KEYS = /^(PageDown|PageUp|Home|End|ArrowDown|ArrowUp| )$/;
   document.addEventListener('keydown', function (e) {
-    if (!page || !panelScrolls() || !SCROLL_KEYS.test(e.key)) return;
+    if (!page || !appScrolls() || !SCROLL_KEYS.test(e.key)) return;
     var a = document.activeElement;
     if (!a || a === document.body || a === document.documentElement) page.focus({ preventScroll: true });
   }, true);

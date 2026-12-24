@@ -1,33 +1,32 @@
-/* A modal that belongs to one panel.
+/* A modal that belongs to one app.
 
-   <div class="panel-modal" hidden>
+   <div class="app-modal" hidden>
      <dialog open>
        <header class="modal-header">  <h3>Title</h3>  <button class="button" data-type="ghost" …>close</button>  </header>
        …
      </dialog>
    </div>
 
-   Every modal has the header every panel has: its title at the left and
+   Every modal has the header every app has: its title at the left and
    a close button at the top right, the 32px row of controls 12px from
    the dialog's top and right edges (the dialog's own padding is 16px, so
    the row is pulled out by 4px). The main action stands alone at the
    bottom; closing is the header's.
 
    The wrapper is the backdrop: the canvas colour (the deepest level) over
-   the panel, which it also blurs a little. It fills its panel and nothing
-   else, so a modal in the guide never covers the page, and one on the page
-   would never cover the guide. While it is open, the script makes the rest
-   of THAT panel inert, so focus and clicks stay in the modal; the other
-   panel keeps working.
+   the app, which it also blurs a little. It fills its app and nothing
+   else, so a modal in one app never covers the one beside it. While it is open, the script makes the rest
+   of THAT app inert, so focus and clicks stay in the modal; the other
+   app keeps working.
 
-   The dialog itself sits one level up from its panel: --bg-modal with
+   The dialog itself sits one level up from its app: --bg-modal with
    --shadow-overlay. One level, not the highest: a drop-down that opens
    on a dialog (--bg-dropdown) is then a step lighter than it in dark
    mode, and does not merge with it. (Not the browser's showModal(): that puts the dialog in
    the top layer, over the whole window.) */
 
 @layer components {
-  .panel-modal {
+  .app-modal {
     position: absolute;
     inset: 0;
     z-index: var(--z-modal);
@@ -39,22 +38,22 @@
     /* It fades in and out. `display` is in the transition so the fade
        out can finish before the modal is gone; where a browser cannot
        do that, it closes at once. */
-    transition: opacity var(--duration-panel) var(--ease-enter),
-                display var(--duration-panel) allow-discrete;
+    transition: opacity var(--duration-app) var(--ease-enter),
+                display var(--duration-app) allow-discrete;
   }
-  .panel-modal[hidden] {
+  .app-modal[hidden] {
     display: none;
     opacity: 0;
     transition-timing-function: var(--ease-exit);
     pointer-events: none;   /* while it fades out, clicks go to the page again */
   }
 
-  @starting-style { .panel-modal { opacity: 0; } }
+  @starting-style { .app-modal { opacity: 0; } }
 
-  .panel-modal dialog {
+  .app-modal dialog {
     position: static;
     width: 100%;
-    max-width: var(--modal-measure);   /* in a wide panel, no wider than the assistant's input */
+    max-width: var(--modal-measure);   /* in a wide app, no wider than a chat's input */
     margin: 0;
     padding: var(--space-4);
     border: var(--border-hairline) solid var(--border-subtle);
@@ -74,14 +73,14 @@
   }
   .modal-header :is(h2, h3) { margin: 0; }
 
-  .panel-modal h3 {
+  .app-modal h3 {
     font: var(--type-chat);
     letter-spacing: var(--type-chat-tracking);
     font-weight: var(--weight-semibold);
   }
   /* its field is a .field, its actions are .buttons */
 
-  .panel-modal form > div:last-child {
+  .app-modal form > div:last-child {
     display: flex;
     justify-content: flex-end;
     gap: var(--space-2);

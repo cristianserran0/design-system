@@ -229,7 +229,7 @@
     gap: var(--space-8);
   }
   .prose > header > .facts { margin-top: var(--space-before-section); }
-  @container page (max-width: 500px) {
+  @container content (max-width: 500px) {
     .prose .facts { grid-template-columns: repeat(2, 1fr); }
   }
 }

@@ -1,7 +1,7 @@
-/* /analytics/ (Activity): how visitors use the site, for Cristian only
-   (WEB-22). Built by public/js/analytics.js: totals as cards, visits by day
-   as bars, then lists, then the assistant's chats. The cards, the chart,
-   and the lists are the system's (ds/core/components/stat-card.css,
+/* /analytics/ (Activity): how visitors use the site, for its owner
+   only. Built by that page's script: totals as cards, visits by day
+   as bars, then lists, then the chats. The cards, the chart,
+   and the lists are the system's (csds/core/components/stat-card.css,
    bar-chart.css, data-table.css); this file is what is the page's.
 
    <div class="segmented" role="group" aria-label="Days">            (segmented.css)

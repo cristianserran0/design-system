@@ -1,5 +1,5 @@
 /* Pop-ups (native `popover`): every dropdown (dropdown.css), and the
-   tools' own panels. They rise a few pixels into
+   tools' own pop-ups. They rise a few pixels into
    place and fade in, and fade out when dismissed. Their look stays in
    their own files; this is only how they arrive and leave.
 

@@ -1,6 +1,6 @@
 /* The top bar's pages, when they do not all fit: the ones that overflow
    leave the row and are listed behind the "more" button at its end
-   (ds/core/shell/side-nav.css). The row keeps the first page and the
+   (csds/core/workspace/nav.css). The row keeps the first page and the
    page you are on for as long as it can; the rest go from the end. The
    controls on the right are never touched. On phones the whole menu is
    one drop-down and this does nothing; without script every page stays
@@ -8,13 +8,13 @@
 
    The row stays while it can hold at least two pages and "more"; with
    room for fewer, the nav is marked [data-collapsed] and the drop-down
-   takes over (side-nav.css). With this script running the nav carries
+   takes over (nav.css). With this script running the nav carries
    [data-fit], which turns off the fixed-width fallback in the CSS. */
 (function () {
-  var nav = document.querySelector('.site-nav');
-  var links = nav && nav.querySelector('.site-links');
-  var more = nav && nav.querySelector('.site-more');
-  var actions = nav && nav.querySelector('.site-actions');
+  var nav = document.querySelector('.nav-bar');
+  var links = nav && nav.querySelector('.nav-links');
+  var more = nav && nav.querySelector('.nav-more');
+  var actions = nav && nav.querySelector('.app-actions');
   var menu = document.getElementById('more-menu');
   if (!links || !more || !actions || !menu) return;
 
@@ -30,7 +30,7 @@
 
   function fit() {
     var i;
-    // measure with the row laid out, without dropping [data-collapsed] (side-nav.css)
+    // measure with the row laid out, without dropping [data-collapsed] (nav.css)
     nav.setAttribute('data-measuring', '');
     for (i = 0; i < items.length; i++) move(i, false);
     more.hidden = true;
@@ -55,7 +55,7 @@
   nav.setAttribute('data-fit', '');
 
   fit();
-  // from the next frame on, folding into the drop-down animates (side-nav.css)
+  // from the next frame on, folding into the drop-down animates (nav.css)
   requestAnimationFrame(function () { requestAnimationFrame(function () { nav.setAttribute('data-ready', ''); }); });
   if (window.ResizeObserver) new ResizeObserver(fit).observe(nav);
   else window.addEventListener('resize', fit);

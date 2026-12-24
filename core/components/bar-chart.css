@@ -15,7 +15,7 @@
    </div>
 
    Whoever draws it sets each bar's height, each gridline's and number's
-   place, and each date's (public/js/analytics.js does, for /analytics/). */
+   place, and each date's (by the script that draws the chart). */
 
 @layer components {
   /* the numbers at the left, the bars, then the dates under the bars */

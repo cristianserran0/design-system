@@ -3,9 +3,8 @@
 The names for the large parts of a screen, and how they fit together. The
 system names roles. A product names its own apps and puts them in these roles.
 
-> **Status:** the names are settled, and the code follows in 0.2.0. Until then
-> the stylesheets use older ones: `.page` and `.assistant` for the apps,
-> "panel" for an app's container, and `.panel-resizer` for the separator.
+In the code, `core/workspace/` has the workspace, the app, and the nav. An app
+is `data-app="main"` or `data-app="beside"`, and its content is `data-content`.
 
 ## In two sentences
 

@@ -1,5 +1,5 @@
-/* Tooltips (ds/core/components/tooltip.css): a control's name, shown on
-   hover and on keyboard focus. Each is drawn in the top layer, so no panel
+/* Tooltips (csds/core/components/tooltip.css): a control's name, shown on
+   hover and on keyboard focus. Each is drawn in the top layer, so no app
    cuts it, and placed against the window: on the side the control asks for
    if it fits there, on the other side if not, and always inside the edges.
 
@@ -50,7 +50,7 @@
     var gap = EDGE / 2 * (on.matches(':focus-visible') ? 2 : 1);   // clear of the focus ring
     var x, y, bar = on.parentElement;
     // the header's controls stacked in a column: beside, not over the next one
-    if (bar && bar.matches('.site-actions') && /^column/.test(getComputedStyle(bar).flexDirection)) {
+    if (bar && bar.matches('.app-actions') && /^column/.test(getComputedStyle(bar).flexDirection)) {
       x = c.left - EDGE - w;
       if (x < EDGE) x = c.right + EDGE;
       y = c.top + (c.height - h) / 2;

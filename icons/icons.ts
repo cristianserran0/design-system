@@ -6,12 +6,12 @@
 
    Keys are the site's names for them, so a different drawing can be
    swapped in without touching the pages. Drawn through
-   ds/core/components/Icon.astro; the assistant and the guide's script get
-   the ones they need as data (Layout.astro, assistant-site.ts).
+   csds/core/components/Icon.astro; an app that draws its own gets
+   the ones it needs as data.
 
    These are NOT from the set and are the system's own drawings (the
    site's diamond and the four-point star are not icons, and stay in the
-   pages): the icons of context taken to the assistant: "text-ask" (lines of text with
+   pages): the icons of context taken to a chat: "text-ask" (lines of text with
    the small star: selected text), "answer" (a speech bubble: an earlier
    answer), and "control" (a pointer: a button or link); "pin" (a pushpin: a
    table's first column kept in view); "check" (a tick: yes, in a
@@ -185,5 +185,5 @@ export const icons: Record<string, { outline: string; filled?: string }> = {
 };
 
 /* Arrows and chevrons get angular ends -- a pointed head, a flat tail --
-   where everything else keeps the set's round ones (ds/core/components/icon.css). */
+   where everything else keeps the set's round ones (csds/core/components/icon.css). */
 export const angular = (name: string) => /^(arrow|chevron)-/.test(name);

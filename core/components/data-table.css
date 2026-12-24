@@ -91,7 +91,7 @@
      data-scrolled  columns have passed under the start edge
      data-more      columns are cut at the end edge
    WHERE COLUMNS ARE CUT there is no line: the frame's own surface lies
-   over them, thinning out on the curve the panels use over scrolled
+   over them, thinning out on the curve the apps use over scrolled
    content (--table-cover-size), at the end edge and after the held
    column (or at the frame's start, when nothing is held). A row's
    highlight is drawn over that, so a cut column fades into the row.

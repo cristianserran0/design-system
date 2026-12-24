@@ -29,8 +29,8 @@
    caption       figure captions, notes, footer        14 / 20 / 360
    label         navigation, controls                  16 / 24 / 450
    label-small   a label over what it names            14 / 20 / 500
-   chat          assistant messages                    16 / 24 / 360
-   fine          the line under the assistant's input  13 / 18 / 360
+   chat          chat messages                         16 / 24 / 360
+   fine          the line under a chat's input  13 / 18 / 360
    key           a shortcut's keys                     13 / 20 / 450
 
    Interface text: picked by usage, no tracking.
@@ -89,7 +89,7 @@
   --font-size-24: 1.5rem;
   --font-size-28: 1.75rem;    /* phones: title */
   --font-size-32: 2rem;
-  --font-size-44: 2.75rem;    /* narrow: display -- "Hi! I'm Cristian :)" fits one line from a 353px panel */
+  --font-size-44: 2.75rem;    /* narrow: display -- a short greeting fits one line from a 353px app */
   --font-size-60: 3.75rem;
   --font-size-66: 4.125rem;   /* kept: an earlier page title size, which may return */
 
@@ -108,7 +108,7 @@
   --leading-72: 4.5rem;
 
   /* Weights by role, not by size:
-       text      360  what is read: paragraphs, captions, the assistant's
+       text      360  what is read: paragraphs, captions, a chat's
                       messages, what is typed
        ui        450  what is pressed or operated: menu items, buttons,
                       chips, controls
@@ -145,7 +145,7 @@
   --type-meta-small-tracking:  -0.011rem;
   --type-caption:              var(--weight-text) var(--font-size-14)/var(--leading-20) var(--font-sans);
   --type-caption-tracking:     -0.0025rem;
-  /* the two sizes under 14px: the assistant's line under its input (fine
+  /* the two sizes under 14px: the chat's line under its input (fine
      print), and a shortcut's keys -- a label of a label, beside 14px text */
   --type-key:                  var(--weight-ui) var(--font-size-13)/var(--leading-20) var(--font-sans);
   --type-key-tracking:         0;
@@ -155,7 +155,7 @@
   --type-label-tracking:       -0.011rem;
   --type-label-small:          var(--weight-medium) var(--font-size-14)/var(--leading-20) var(--font-sans);
   --type-label-small-tracking: -0.011rem;
-  --type-chat:                 var(--weight-text) var(--font-size-16)/var(--leading-24) var(--font-sans);   /* the assistant's messages and input: body size */
+  --type-chat:                 var(--weight-text) var(--font-size-16)/var(--leading-24) var(--font-sans);   /* the chat's messages and input: body size */
   --type-chat-tracking:        -0.011rem;
 
   /* interface text */
@@ -172,18 +172,18 @@
 }
 
 /* Narrow: the titles come down (nothing is under 14px at any width but
-   the assistant's fine print, 13px: captions, labels, code and small
+   the chat's fine print, 13px: captions, labels, code and small
    interface text are 14px everywhere,
-   and the assistant's text is 16px, like body text).
-   - The titles: display 60 -> 44px (the size at which Home's
-     "Hi! I'm Cristian :)" fits one line on a 360px phone), and the steps
+   and the chat's text is 16px, like body text).
+   - The titles: display 60 -> 44px (the size at which a
+     greeting of 20 letters fits one line on a 360px phone), and the steps
      between follow the same curve, rounded to whole sizes: title 32 -> 28,
      title-small 24 -> 22, heading 22 -> 20.
-   The page follows its own panel's width, like the rest of its layout
-   (entry.css, layout.css, prose.css): a page squeezed by a wide assistant
-   panel on a desktop is as narrow as a phone, and reads like one. */
-@container page (max-width: 500px) {
-  main, .site-footer {
+   The page follows its own app's width, like the rest of its layout
+   (entry.css, app.css, prose.css): a page squeezed by a wide app
+   beside on a desktop is as narrow as a phone, and reads like one. */
+@container content (max-width: 500px) {
+  [data-content], .app-body > footer {
     --type-display:          var(--weight-semibold) var(--font-size-44)/var(--leading-52) var(--font-sans);
     --type-display-tracking: -0.106rem;   /* the same proportion as at 60px */
     --type-title:            var(--weight-semibold) var(--font-size-28)/var(--leading-40) var(--font-sans);
@@ -193,19 +193,19 @@
 }
 
 /* Line height follows the column, not the component: long lines need
-   more room to find the next one. Body text and the assistant's are 26px
+   more room to find the next one. Body text and the chat's are 26px
    in a wide column and 24px in a narrow one, about 60 characters. Each
-   panel decides by its own width -- the page (page-body) and the assistant
-   (.assistant) -- so a page squeezed beside a wide assistant gets 24 and
-   the widened assistant gets 26. By default the page is wide (26, above)
-   and the assistant narrow (24, above); these flip them. */
-@container page (max-width: 559px) {
-  main, .site-footer {
+   app decides by its own width -- the main app and the second
+   (data-app) -- so a page squeezed beside a wide one gets 24 and
+   the widened second app gets 26. By default the page is wide (26, above)
+   and the second app narrow (24, above); these flip them. */
+@container content (max-width: 559px) {
+  [data-content], .app-body > footer {
     --type-body: var(--weight-text) var(--font-size-16)/var(--leading-24) var(--font-sans);
   }
 }
-@container assistant (min-width: 560px) {
-  .assistant > * {
+@container beside (min-width: 560px) {
+  [data-app="beside"] > * {
     --type-chat: var(--weight-text) var(--font-size-16)/var(--leading-26) var(--font-sans);
   }
 }

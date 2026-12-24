@@ -16,18 +16,18 @@
      narrow   max-width: 500px     phones
      content  736px                the content column (--content-max)
      wide     1200px               full-bleed images stop bleeding
-     shell    663px                below it the assistant covers the page. From 664px the two
-                                   panels fit side by side at their minimums: 8 + 320 + 8 + 320 + 8
-                                   (the frame's gap, --panel-min, --assistant-min). Change them together.
-     side     1100px               the page panel is wide enough for the menu's panel on
+     workspace 663px               below it the second app covers the main. From 664px the two
+                                   apps fit side by side at their minimums: 8 + 320 + 8 + 320 + 8
+                                   (the frame's gap, --main-min, --beside-min). Change them together.
+     side     1100px               the main app is wide enough for the menu's rail on
                                    the left (240) and the controls' strip on the right
                                    (72), leaving a content area of 788px: wide figures
                                    are then still about 15% wider than the text (672)
 
-   Inside the page, layout responds to the PANEL's width, not the
-   window's, because opening the assistant narrows the panel while
+   Inside the page, layout responds to the APP's width, not the
+   window's, because opening the second app narrows the app while
    the window stays the same. So content uses container queries on
-   the `page` container (and the header on `header`); only the shell
+   the `content` container (and the header on `header`); only the workspace
    itself uses @media.
    ============================================================ */
 
@@ -47,7 +47,7 @@
   --space-16: 4rem;
   --space-24: 6rem;
 
-  /* The page's large vertical gaps, by role. Narrow pages (the page panel
+  /* The page's large vertical gaps, by role. Narrow pages (the main app
      at 500px or less) take smaller ones, on the same curve as the type
      (end of this file): the gaps were the same at every width while the
      text came down. */
@@ -61,32 +61,32 @@
   /* ---- named ---- */
   --gutter:         var(--space-8);    /* page edge to content */
   --content-max:    736px;             /* content column, gutters included */
-  --page-min-height: 100svh;           /* a page is at least one screen tall, so its footer can rest at the bottom */
+  --app-min-height: 100svh;           /* a page is at least one screen tall, so its footer can rest at the bottom */
   /* A header's height comes from what it holds: a row of controls with
-     12px above and below, like every panel's header. 56px with a mouse;
+     12px above and below, like every app's header. 56px with a mouse;
      64px on touch screens, where the controls are 40px (below). */
   --header-height:  calc(var(--control-sm) + 2 * var(--space-3));
 
-  /* ---- app shell ---- */
-  --frame-gap:       var(--space-2);   /* canvas showing around the panels */
-  /* The guide's DEFAULT width (before the visitor drags its border, and
+  /* ---- workspace ---- */
+  --frame-gap:       var(--space-2);   /* canvas showing around the apps */
+  /* The second app's DEFAULT width (before the visitor drags its border, and
      after a double-click on it): as wide as 400px, but leaving the page
-     its "side" width, so opening the guide keeps the vertical menu where
-     the window allows it; never under the guide's minimum. A width the
-     visitor drags to replaces this (assistant-shell.js) and is remembered.
+     its "side" width, so opening the second app keeps the vertical menu where
+     the window allows it; never under the second app's minimum. A width the
+     visitor drags to replaces this (the app's script) and is remembered.
      --side-fit is the "side" breakpoint above plus 16px to spare: landing
      exactly ON the breakpoint let a rounding error or a scrollbar tip a
      page under it. Set on :root, so it holds from the page's first moment. */
   --side-fit: 1116px;
-  --assistant-width: clamp(var(--assistant-min), 100vw - var(--side-fit) - 3 * var(--frame-gap), 25rem);
-  --assistant-min:   20rem;           /* 320px: the narrowest phones, which the guide already fits */
-  --panel-min:       20rem;           /* 320px, as the assistant's: beside it the page is the phone's page */
-  /* The width actually used: the chosen one, held between the guide's
+  --beside-width: clamp(var(--beside-min), 100vw - var(--side-fit) - 3 * var(--frame-gap), 25rem);
+  --beside-min:   20rem;           /* 320px: the narrowest phones, which the second app already fits */
+  --main-min:       20rem;           /* 320px, as the second app's: beside it the page is the phone's page */
+  /* The width actually used: the chosen one, held between the second app's
      minimum and what leaves the page its minimum -- so a width saved on a
      big screen can never overshoot a small one. */
-  --assistant-size:  clamp(var(--assistant-min), var(--assistant-width),
-                           100vw - var(--panel-min) - 3 * var(--frame-gap));
-  --panel-width:     calc(100% - var(--assistant-size) - 3 * var(--frame-gap));
+  --beside-size:  clamp(var(--beside-min), var(--beside-width),
+                           100vw - var(--main-min) - 3 * var(--frame-gap));
+  --main-width:     calc(100% - var(--beside-size) - 3 * var(--frame-gap));
 
   /* ---- controls ----
      Four heights; sm (32px) is the default for every control. A control's
@@ -109,7 +109,7 @@
   /* ---- gallery ---- */
   --piece-max:          1120px;        /* widest a wide figure gets (a case study's opening image is one) */
   --tile-ratio:         4 / 3;         /* images on the wall */
-  --display-width:      17.5rem;       /* the Display panel: eight swatches in one row */
+  --display-width:      17.5rem;       /* an app of eight swatches in one row */
   --checks-width:       28rem;         /* the Checks menu (dev server): a question and its answers per row */
   --checks-height:      calc(100dvh - 2 * var(--header-height));
   --text-gap:       0.5em;             /* beside inline text; scales with it */
@@ -128,9 +128,9 @@
   --radius-around-half: calc(var(--radius-md) + var(--space-half));   /* 10px:  2px of padding -- a segmented control's track */
   --radius-around-1:    calc(var(--radius-md) + var(--space-1));      /* 12px:  4px -- the backing of the stacked controls */
   --radius-around-2:    calc(var(--radius-md) + var(--space-2));      /* 16px:  8px -- a menu */
-  --radius-around-3:    calc(var(--radius-md) + var(--space-3));      /* 20px: 12px -- a panel (its header), the composer, a card with an icon chip */
-  --radius-around-4:    calc(var(--radius-md) + var(--space-4));      /* 24px: 16px -- a dialog, the Display panel */
-  --radius-panel: var(--radius-around-3);   /* the two floating panels: their headers pad 12px around 8px buttons */
+  --radius-around-3:    calc(var(--radius-md) + var(--space-3));      /* 20px: 12px -- an app (its header), an input, a card with an icon chip */
+  --radius-around-4:    calc(var(--radius-md) + var(--space-4));      /* 24px: 16px -- a dialog */
+  --radius-app: var(--radius-around-3);   /* the two floating apps: their headers pad 12px around 8px buttons */
   --border-hairline: 1px;              /* frames and separators */
   --border-rule:   3px;                /* dividers and quote bars */
   --border-accent: 2px;                /* link underlines, focus rings */
@@ -140,10 +140,10 @@
 }
 
 /* Phones: the page gutter halves (32 -> 16 px), so a 390 px screen keeps
-   358 px for text instead of 326. Scoped to the page panel's width (a
+   358 px for text instead of 326. Scoped to the main app's width (a
    container query), like the rest of the layout. */
-@container page (max-width: 500px) {
-  main, .site-footer { --gutter: var(--space-4); }
+@container content (max-width: 500px) {
+  [data-content], .app-body > footer { --gutter: var(--space-4); }
 }
 
   /* Touch screens: the default control is the large one, whole -- 40px
@@ -163,8 +163,8 @@
   /* Narrow: the large gaps come down with the type. The page top keeps
      its full height, so the title has air under the top bar; the gaps
      right under a title tighten most. */
-  @container page (max-width: 500px) {
-    main {
+  @container content (max-width: 500px) {
+    [data-content] {
       --space-after-title:       var(--space-8);
       --space-before-section:    var(--space-10);
       --space-between-entries:   var(--space-8);

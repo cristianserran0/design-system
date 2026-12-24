@@ -6,8 +6,8 @@
    </div>
 
    A track 32px tall, like every control, holding items 28px tall. The
-   chosen item is --fill-strong, not the panel's own colour: this control
-   sits on an overlay, where the panel's colour is the DARKER one in dark
+   chosen item is --fill-strong, not the app's own colour: this control
+   sits on an overlay, where the app's colour is the DARKER one in dark
    mode and the chosen item would read as a hole. */
 
 @layer components {

@@ -1,6 +1,6 @@
-/* The site's navigation (ds/core/shell/side-nav.css).
+/* The app's navigation (csds/core/workspace/nav.css).
    What CSS cannot do, on a case study: build the index of the page from
-   its section headings -- once for the panel on the left, once for the
+   its section headings -- once for the rail on the left, once for the
    drop-down in the top bar -- mark the section in view in both, and
    name it on the drop-down's button. Also: slide one marker behind the
    chosen item instead of switching tints, and travel to a chosen section.
@@ -18,7 +18,7 @@
    the tint is simply in place. */
 (function () {
   var KEY = 'menu-from';
-  var menu = document.querySelector('.side-nav .menu:not([data-page-index])');
+  var menu = document.querySelector('.nav-rail .menu:not([data-page-index])');
   if (!menu) return;
   var links = Array.prototype.slice.call(menu.querySelectorAll('.menu-item'));
   var here = links.filter(function (a) { return a.hasAttribute('aria-current'); })[0];
@@ -55,7 +55,7 @@
 
 (function () {
   var main = document.querySelector('main');
-  var page = document.querySelector('.page');
+  var page = document.querySelector('[data-app="main"]');
   var lists = document.querySelectorAll('[data-page-index]');
   var menu = document.getElementById('page-menu');
   var label = document.querySelector('[data-menu-current]');
@@ -71,9 +71,9 @@
   var travelling = null;   // the entry being travelled to, while on the way
   var frame = 0;
 
-  function panelScrolls() { return page && getComputedStyle(page).overflowY === 'auto'; }
+  function appScrolls() { return page && getComputedStyle(page).overflowY === 'auto'; }
   function scrollTop(v) {
-    var el = panelScrolls() ? page : (document.scrollingElement || document.documentElement);
+    var el = appScrolls() ? page : (document.scrollingElement || document.documentElement);
     if (v === undefined) return el.scrollTop;
     el.scrollTop = v;
   }
@@ -85,7 +85,7 @@
     var from = scrollTop();
     var by = entry.top ? -from
            : h.getBoundingClientRect().top - (parseFloat(getComputedStyle(h).scrollMarginTop) || 0)
-             - (panelScrolls() ? page.getBoundingClientRect().top : 0);
+             - (appScrolls() ? page.getBoundingClientRect().top : 0);
     var time = Math.min(ms('--duration-travel-max'), Math.max(ms('--duration-travel-min'), Math.abs(by) * 0.25));
     cancelAnimationFrame(frame);
     if (!time || Math.abs(by) < 1) { scrollTop(from + by); travelling = null; update(); return; }
@@ -115,7 +115,7 @@
     window.addEventListener(type, function () { if (travelling) arrive(); }, { passive: true });
   });
 
-  // one sliding marker per index (ds/core/components/menu-item.css)
+  // one sliding marker per index (csds/core/components/menu-item.css)
   var markers = Array.prototype.map.call(lists, function (list) {
     var m = document.createElement('li');
     m.className = 'menu-indicator'; m.setAttribute('aria-hidden', 'true'); m.setAttribute('role', 'presentation');
@@ -189,8 +189,8 @@
   update();
 })();
 
-/* The menu moves between the side and the top when the page panel
-   crosses the "side" width (a window resize, a side panel opening). Without
+/* The menu moves between the side and the top when the main app
+   crosses the "side" width (a window resize, an app beside opening). Without
    help the two layouts simply swap. Here each thing travels from where it
    was to where it now is: Back, each page's item (the side
    item and the bar's item are two elements, matched by where they lead),
@@ -204,16 +204,16 @@
    steps together take --duration-shuffle (zero with reduced motion).
 
    The page's content moves with them, on the same two steps: when the
-   menu's panel comes or goes the content area changes place and height,
+   menu's rail comes or goes the content area changes place and height,
    and the content travels there instead of jumping -- sideways while the
    menu gathers or spreads sideways, up or down while it does.
 
    A pile is not a blob: as things gather they fade away under the one on
    top, and fade back as they spread. On top stay the first page's item
-   and the action marked [data-nav-top] (styles: [data-pile-top], side-nav.css). */
+   and the action marked [data-nav-top] (styles: [data-pile-top], nav.css). */
 (function () {
-  var frame = document.querySelector('.page-frame');
-  var side = document.querySelector('.side-nav');
+  var frame = document.querySelector('.app-frame');
+  var side = document.querySelector('.nav-rail');
   if (!frame || !side || !window.ResizeObserver || !Element.prototype.animate) return;
   var root = getComputedStyle(document.documentElement);
   function ms(token) { var v = root.getPropertyValue(token).trim(), n = parseFloat(v) || 0; return /ms$/.test(v) ? n : n * 1000; }
@@ -222,25 +222,25 @@
   function things() {
     var list = [];
     function add(key, el) { if (el) list.push({ key: key, el: el }); }
-    Array.prototype.forEach.call(document.querySelectorAll('.side-nav a.button, .site-nav > a.button'), function (el) { add('mark', el); });
-    Array.prototype.forEach.call(document.querySelectorAll('.side-nav .menu:not([data-page-index]) .menu-item, .site-links .menu-item'), function (el) { add('page:' + el.getAttribute('href'), el); });
-    Array.prototype.forEach.call(document.querySelectorAll('.site-actions [data-nav-action]'), function (el, i) { add('action:' + i, el); });
-    Array.prototype.forEach.call(document.querySelectorAll('.side-nav [data-page-index], .site-nav .menu-trigger'), function (el, i) { add('only:' + i, el); });
-    // the content itself: it shifts sideways when the menu's panel comes or goes
-    add('content:main', document.querySelector('.page-body > main'));
-    add('content:footer', document.querySelector('.page-body > .site-footer'));
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-rail a.button, .nav-bar > a.button'), function (el) { add('mark', el); });
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-rail .menu:not([data-page-index]) .menu-item, .nav-links .menu-item'), function (el) { add('page:' + el.getAttribute('href'), el); });
+    Array.prototype.forEach.call(document.querySelectorAll('.app-actions [data-nav-action]'), function (el, i) { add('action:' + i, el); });
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-rail [data-page-index], .nav-bar .menu-trigger'), function (el, i) { add('only:' + i, el); });
+    // the content itself: it shifts sideways when the menu's rail comes or goes
+    add('content:main', document.querySelector('.app-body > [data-content]'));
+    add('content:footer', document.querySelector('.app-body > footer'));
     return list;
   }
-  // Where a thing is, measured from the PANEL, not the window: the menu
-  // from the panel's left edge, the two controls from its right. While
-  // a side panel opens the panel's right edge is itself moving, and measured
+  // Where a thing is, measured from the APP, not the window: the menu
+  // from the app's left edge, the two controls from its right. While
+  // an app beside opens the app's right edge is itself moving, and measured
   // from the window the controls would seem to have come from further
   // right every frame -- they flew in from the edge and settled.
-  var panel = document.querySelector('.page');
+  var app = document.querySelector('[data-app="main"]');
   function shown(t) {
     var r = t.el.getBoundingClientRect();
     if (!(r.width > 0 && r.height > 0)) return null;
-    var p = panel.getBoundingClientRect();
+    var p = app.getBoundingClientRect();
     var fromRight = t.key.indexOf('action:') === 0;
     var top = r.top;
     // How far down the content sits is read from its first piece -- the
@@ -251,7 +251,7 @@
     if (t.key.indexOf('content:') === 0 && opening) top = opening.getBoundingClientRect().top;
     return { left: fromRight ? r.left - p.right : r.left - p.left, top: top - p.top };
   }
-  var opening = document.querySelector('.page-body > main h1');
+  var opening = document.querySelector('.app-body > [data-content] h1');
   function snapshot() {
     var at = {};
     things().forEach(function (t) { var r = shown(t); if (r) at[t.key] = r; });
@@ -260,7 +260,7 @@
   function mode() { return getComputedStyle(side).display !== 'none' ? 'side' : 'top'; }
 
   // Only a change the visitor causes is animated. While a page is still
-  // loading its layout can settle in steps (styles arriving, a side panel's
+  // loading its layout can settle in steps (styles arriving, the second app's
   // width being restored), and that must not play as a move: nothing is
   // animated until the page has loaded and stood still for a moment.
   var armed = false;
@@ -268,14 +268,14 @@
   // how far the page is scrolled, and whether its opening is still on screen
   var kept = { at: 0, opening: false };
   function keep() {
-    kept.at = panel.scrollTop;
-    kept.opening = !!opening && opening.getBoundingClientRect().bottom > panel.getBoundingClientRect().top;
+    kept.at = app.scrollTop;
+    kept.opening = !!opening && opening.getBoundingClientRect().bottom > app.getBoundingClientRect().top;
   }
   if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm);
 
   // What stays on top of its pile: the first page (the site's own item)
   // over the other pages, and the action marked [data-nav-top] over the others.
-  var TOPS = '.side-nav .menu:not([data-page-index]) li:first-child .menu-item, .site-links li:first-child .menu-item, .site-actions [data-nav-top]';
+  var TOPS = '.nav-rail .menu:not([data-page-index]) li:first-child .menu-item, .nav-links li:first-child .menu-item, .app-actions [data-nav-top]';
 
   var last = mode(), before = snapshot();
   new ResizeObserver(function () {
@@ -286,7 +286,7 @@
     // if the page's opening was on screen, the scroll position stays what
     // it was (at the very top, it stays at the very top). Further down,
     // the browser's holding still is the right thing and is left alone.
-    if (armed && now !== last && kept.opening && panel.scrollTop !== kept.at) panel.scrollTop = kept.at;
+    if (armed && now !== last && kept.opening && app.scrollTop !== kept.at) app.scrollTop = kept.at;
     var settled = snapshot();   // where things are now, read before anything is set in motion
     if (!armed) { last = now; before = settled; return; }
     if (now !== last) {
@@ -356,6 +356,6 @@
     requestAnimationFrame(function () { noting = false; if (armed && mode() === last && performance.now() > busyUntil) { before = snapshot(); keep(); } });
   }
   window.addEventListener('scroll', note, { passive: true });
-  if (panel) panel.addEventListener('scroll', note, { passive: true });
+  if (app) app.addEventListener('scroll', note, { passive: true });
 })();
 

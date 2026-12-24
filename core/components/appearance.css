@@ -1,4 +1,4 @@
-/* The mode button, in the header beside the Guide.
+/* The mode button, in the app's header.
 
    <button class="button" data-scheme-cycle aria-label="Mode: system">
      <svg data-mode="system"/> <svg data-mode="dark"/> <svg data-mode="light"/>

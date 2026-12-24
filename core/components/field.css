@@ -5,7 +5,7 @@
 
      data-background  subtle (default): the see-through input fill, takes
                       on the surface behind it
-                      opaque: the panel's own colour, on grey or imagery
+                      opaque: the app's own colour, on grey or imagery
                       transparent: no fill
      aria-invalid     "true": the edge turns to the danger colour. Say the
                       error in words nearby; the edge alone is not enough.

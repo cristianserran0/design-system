@@ -1,5 +1,5 @@
-/* Icons: the site's set (src/data/icons.ts, drawn by Icon.astro and by
-   the guide's script).
+/* Icons: the site's set (icons/icons.ts, drawn by Icon.astro, or by
+   an app from the same data).
 
    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"> … </svg>
 

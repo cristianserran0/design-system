@@ -1,4 +1,4 @@
-/* Token gate: every value lives in ds/tokens/, and nowhere else.
+/* Token gate: every value lives in csds/tokens/, and nowhere else.
  *
  * Outside tokens/, a stylesheet may only reference values, never state them:
  *   - no colour literals            (#hex, rgb(), oklch(), named colours ...)
@@ -14,7 +14,7 @@
  *
  * What it reads: the system's own folder (the one above this script), and
  * every folder named on the command line, which is an app's own source:
- *   node ds/scripts/check-tokens.mjs src public/js
+ *   node node_modules/csds/scripts/check-tokens.mjs src public/js
  * The app's stylesheets and components are held to the same rules.
  *
  * It also lists the tokens nothing reads. That is a report, not a failure:

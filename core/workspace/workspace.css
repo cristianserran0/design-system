@@ -1,24 +1,27 @@
-/* App shell: the page, and the guide beside it when it is summoned.
+/* Workspace: the main app, and a second app beside it when it is open
+   (STRUCTURE.md).
 
-   On wide screens the page scrolls inside itself. On its own it reaches
-   the window's edges and has square corners: it is simply the page.
-   <html assistant="open"> makes it a floating panel beside the guide's:
-   its edges draw in, the canvas shows all round it and its corners
-   round, while the guide slides in, on the same beat.
+   <div data-app="main"> … </div>   <aside data-app="beside"> … </aside>
+   <div class="app-separator" role="separator"></div>
 
-   The content does not move when that happens. The room the canvas
-   takes round the panel is kept inside the page while it is alone, as
-   padding of the same width, so only the page's outline changes, and
-   its right edge to make room. (Padding, not a border: what scrolls
-   must reach the window's edge, not be cut short of it. What sticks
-   to the top sticks inside the padding, so it keeps its place.) Both
-   are real elements animating real properties (edges, transform), so
-   everything inside -- header, controls, content -- simply lives in the
-   moving panel, live, frame by frame. No snapshots, anywhere on the site.
+   On wide screens the main app scrolls inside itself. Alone, it reaches
+   the window's edges and has square corners. <html beside="open"> makes
+   room for the second: the main app's edges draw in, the canvas shows all
+   round it and its corners round, while the second slides in, on the same
+   beat.
+
+   The content does not move when that happens. The room the canvas takes
+   round the app is kept inside it while it is alone, as padding of the
+   same width, so only its outline changes, and its right edge to make
+   room. (Padding, not a border: what scrolls must reach the window's edge,
+   not be cut short of it. What sticks to the top sticks inside the padding,
+   so it keeps its place.) Both are real elements animating real properties
+   (edges, transform), so everything inside -- header, controls, content --
+   simply lives in the moving app, live, frame by frame. No snapshots.
 
    Like scheme and accent, the attribute is restored before first paint.
-   Phones (below "shell", tokens/space.css) keep the plain page scrolling
-   the window, and the guide is a sheet over it. */
+   Phones (below "workspace", tokens/space.css) keep the plain page
+   scrolling the window, and the second app is a sheet over it. */
 
 @layer layout {
   @media (min-width: 664px) {
@@ -31,40 +34,40 @@
       background: var(--bg-canvas-top) linear-gradient(var(--bg-canvas-top), var(--bg-canvas-bottom)) fixed;
     }
 
-    /* The panel's shape: its four edges and its corners, moving together. */
-    .page,
+    /* The app's shape: its four edges and its corners, moving together. */
+    [data-app="main"],
     body::before {
       position: fixed;
       /* alone: edge to edge, square */
       inset: 0;
       border-radius: 0;
       /* closing: its edges ease back out to the window's */
-      transition: var(--duration-panel) var(--ease-exit);
+      transition: var(--duration-app) var(--ease-exit);
       transition-property: top, right, bottom, left, border-radius, padding;
     }
-    [assistant="open"] .page,
-    [assistant="open"] body::before {
-      /* beside the guide: a floating panel */
+    [beside="open"] [data-app="main"],
+    [beside="open"] body::before {
+      /* beside the second app: a floating app */
       inset: var(--frame-gap);
-      right: calc(var(--assistant-size) + 2 * var(--frame-gap));
-      border-radius: var(--radius-panel);
-      transition: var(--duration-panel) var(--ease-enter);
+      right: calc(var(--beside-size) + 2 * var(--frame-gap));
+      border-radius: var(--radius-app);
+      transition: var(--duration-app) var(--ease-enter);
       transition-property: top, right, bottom, left, border-radius, padding;
     }
     /* the canvas's room, kept inside the page while it is alone */
-    .page { padding: var(--frame-gap); }
-    [assistant="open"] .page { padding: 0; }
+    [data-app="main"] { padding: var(--frame-gap); }
+    [beside="open"] [data-app="main"] { padding: 0; }
 
-    .page {
-      width: auto;                    /* the edges decide (layout.css sets 100%) */
+    [data-app="main"] {
+      width: auto;                    /* the edges decide (app.css sets 100%) */
       min-height: 0;                  /* and its height too: the one-screen minimum is for phones, where the window scrolls */
-      z-index: var(--z-assistant);   /* the guide's plane */
+      z-index: var(--z-app);   /* the second app's plane */
       overflow: hidden auto;
       background: var(--bg-base);
       scrollbar-width: thin;
       scrollbar-color: var(--scrollbar-thumb) transparent;
     }
-    .page:focus { outline: none; }   /* focused only to take keyboard scrolling */
+    [data-app="main"]:focus { outline: none; }   /* focused only to take keyboard scrolling */
 
     /* The scrollbar shows only while it is of use: while the page is
        scrolling and for a moment after (--delay-scrollbar), and while the
@@ -72,57 +75,57 @@
        scrollbar="resting">, set by scrollbar.js). The scrollbar itself is
        always there, so dragging it and scrolling by keyboard are as
        before; and without the script it simply stays visible. */
-    .page,
-    [assistant="open"] .page { transition-property: top, right, bottom, left, border-radius, padding, scrollbar-color; }
-    [scrollbar="resting"] .page { scrollbar-color: var(--scrollbar-thumb-clear) transparent; }
+    [data-app="main"],
+    [beside="open"] [data-app="main"] { transition-property: top, right, bottom, left, border-radius, padding, scrollbar-color; }
+    [scrollbar="resting"] [data-app="main"] { scrollbar-color: var(--scrollbar-thumb-clear) transparent; }
 
-    /* The header sticks to the top of the panel, taking no room in the
+    /* The header sticks to the top of the app, taking no room in the
        flow (negative margin), as the fixed header does on phones. */
-    .site-header {
+    .app-header {
       position: sticky;
       top: 0;   /* (measured from inside the page's padding, so it keeps its place while the page is alone) */
       width: auto;
       margin-bottom: calc(-1 * var(--header-height));
     }
 
-    /* One plane: the page and the guide sit side by side at the same
+    /* One plane: the page and the second app sit side by side at the same
        height, so neither may shadow the other. Both shadows are drawn by
-       shapes beneath BOTH panels, moving exactly as the panels do; the
-       panels themselves cast none. */
+       shapes beneath BOTH apps, moving exactly as the apps do; the
+       apps themselves cast none. */
     body::before,
     body::after {
       content: "";
-      z-index: var(--z-panel-shadow);
+      z-index: var(--z-app-shadow);
       box-shadow: var(--shadow-raised);
       pointer-events: none;
     }
-    /* body::before is the page's: it takes the panel's shape (above) */
-    body::after {                      /* the guide's: parked with it off the right edge */
+    /* body::before is the page's: it takes the app's shape (above) */
+    body::after {                      /* the second app's: parked with it off the right edge */
       position: fixed;
       top: var(--frame-gap);
       bottom: var(--frame-gap);
-      border-radius: var(--radius-panel);
+      border-radius: var(--radius-app);
       right: var(--frame-gap);
-      width: var(--assistant-size);
+      width: var(--beside-size);
       transform: translateX(calc(100% + var(--frame-gap)));
-      transition: transform var(--duration-panel) var(--ease-exit);
+      transition: transform var(--duration-app) var(--ease-exit);
     }
-    [assistant="open"] body::after {
+    [beside="open"] body::after {
       transform: none;
-      transition: transform var(--duration-panel) var(--ease-enter);
+      transition: transform var(--duration-app) var(--ease-enter);
     }
 
-    /* while the guide is being resized: everything follows the pointer */
-    [resizing] .page,
+    /* while the second app is being resized: everything follows the pointer */
+    [resizing] [data-app="main"],
     [resizing] body::before,
     [resizing] body::after { transition: none; }
   }
 
-  /* Phones: the guide covers the page instead of sitting beside it. As it
+  /* Phones: the second app covers the page instead of sitting beside it. As it
      slides in, the page goes under the modals' backdrop -- the canvas
      colour, translucent, and blurred -- fading in with it; closing, the
-     backdrop fades out as the guide slides away. body::after is free
-     here: on wide screens it is the guide's shadow shape (above). */
+     backdrop fades out as the second app slides away. body::after is free
+     here: on wide screens it is the second app's shadow shape (above). */
   @media (max-width: 663px) {
     body::after {
       content: "";
@@ -134,23 +137,23 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity var(--duration-panel) var(--ease-exit),
-                  visibility var(--duration-instant) linear var(--duration-panel);
+      transition: opacity var(--duration-app) var(--ease-exit),
+                  visibility var(--duration-instant) linear var(--duration-app);
     }
-    [assistant="open"] body::after {
+    [beside="open"] body::after {
       opacity: 1;
       visibility: visible;
-      transition: opacity var(--duration-panel) var(--ease-enter);
+      transition: opacity var(--duration-app) var(--ease-enter);
     }
   }
 }
 
 /* Moving between pages: a plain page load, softened by a short cross-fade
    of the whole page (the browser's own, between documents; nothing is
-   named, so nothing slides or morphs -- the panels, the menu and the
-   guide are the same on both pages and simply stay, and the content
+   named, so nothing slides or morphs -- the apps, the menu and the
+   second app are the same on both pages and simply stay, and the content
    fades from one to the other). Browsers without it just load the page.
-   The guide still looks permanent because its app draws it again before
+   The second app still looks permanent because its app draws it again before
    the new page's first paint -- same conversation, same scroll. */
 @view-transition { navigation: auto; }
 ::view-transition-group(root),
@@ -160,28 +163,28 @@
   animation-timing-function: var(--ease-standard);
 }
 
-/* ---- resizing the guide ----
-   A handle in the gap between the two panels (assistant-shell.js does the
+/* ---- resizing the second app ----
+   A handle in the gap between the two apps (the app's script does the
    dragging). Hover shows the resize cursor at once and, after
    --delay-hint, a thicker accent line down the gap; dragging or keyboard
    focus shows the line straight away. */
 @layer layout {
-  .panel-resizer { display: none; }
+  .app-separator { display: none; }
 
   @media (min-width: 664px) {
-    [assistant="open"] .panel-resizer {
+    [beside="open"] .app-separator {
       display: block;
       position: fixed;
       top: var(--frame-gap);
       bottom: var(--frame-gap);
-      /* the gap, plus a little grab area over each panel's edge */
-      left: calc(var(--frame-gap) + var(--panel-width) - var(--space-1));
+      /* the gap, plus a little grab area over each app's edge */
+      left: calc(var(--frame-gap) + var(--main-width) - var(--space-1));
       width: calc(var(--frame-gap) + var(--space-2));
       z-index: var(--z-resizer);
       cursor: col-resize;
       touch-action: none;
     }
-    .panel-resizer::after {
+    .app-separator::after {
       content: "";
       position: absolute;
       top: var(--space-4);
@@ -194,13 +197,13 @@
       opacity: 0;
       transition: opacity var(--duration-fast) var(--ease-standard);
     }
-    .panel-resizer:hover::after {
+    .app-separator:hover::after {
       opacity: 1;
       transition-delay: var(--delay-hint);
     }
-    .panel-resizer:focus-visible { outline: none; }
-    .panel-resizer:focus-visible::after,
-    [resizing] .panel-resizer::after {
+    .app-separator:focus-visible { outline: none; }
+    .app-separator:focus-visible::after,
+    [resizing] .app-separator::after {
       opacity: 1;
       transition-delay: var(--duration-instant);
     }
@@ -213,13 +216,13 @@
   }
 }
 
-/* While a page is loading (<html loading>, ds/behaviour/appearance-init.js) the shell
-   does not animate. Its panels are transitioned so that opening the guide
+/* While a page is loading (<html loading>, csds/behaviour/appearance-init.js) the workspace
+   does not animate. Its apps are transitioned so that opening the second app
    moves them; but a page that receives its styles in steps -- the dev
    server delivers the stylesheet in pieces -- would otherwise play its
-   own arrival as a move: the panel's edge growing in from the window's.
+   own arrival as a move: the app's edge growing in from the window's.
    Outside every layer on purpose, so it holds over any component's
    transition. */
-[loading] :is(.page, .assistant, .site-header, .side-nav > div),
+[loading] :is([data-app], .app-header, .nav-rail > div),
 [loading] body::before,
 [loading] body::after { transition: none; }

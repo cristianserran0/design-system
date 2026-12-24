@@ -43,7 +43,7 @@
    Motion: hovering fades the row's tint in and out. In a list whose
    chosen item changes while you watch -- a case study's index -- the
    tint is ONE marker that slides from the old item to the new one and
-   settles with a small spring (.menu-indicator, placed by side-nav.js). */
+   settles with a small spring (.menu-indicator, placed by nav.js). */
 
 @layer components {
   .menu {
@@ -72,7 +72,7 @@
   /* The label takes the room left, so what follows it sits at the row's
      end. It never shrinks under its words on its own (in a row of items,
      the top bar, that would let them overlap): a list that cuts long
-     labels short says so itself (the assistant's chats). */
+     labels short says so itself (a list of chats). */
   .menu-item > span { flex-grow: 1; padding-inline: var(--space-half); }
   .menu-item > .menu-diamond { flex-grow: 0; }   /* the site's mark is an icon, though a span */
   /* as a button: the same row, without the browser's button */

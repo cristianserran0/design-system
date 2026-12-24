@@ -46,7 +46,7 @@
          orange 400 taken a touch darker (#c97e00 -> #c07800): at 400 the
          icon reached only 2.85:1 on its own tint.
        -soft, for dark surfaces: lighter and much less saturated, so a
-         tint does not glow on a dark panel. */
+         tint does not glow on a dark app. */
   --information: #3065ff;  --information-soft: #628cc0;
   --success:     #008f48;  --success-soft:     #59a57c;
   --warning:     #c07800;
@@ -106,8 +106,8 @@
   --neutral-900: oklch(26.4% calc(var(--neutral-c) * 0.80) var(--neutral-h));
   /* 925 to 1000 are the dark-mode depth levels (see DEPTH below):
      canvas, base, modal, dropdown; 680 and 940 are the tooltip's, dark
-     and light. A clear gap between the app and its panels, then small
-     steps toward the viewer, so a modal lifts off its panel without
+     and light. A clear gap between the app and its apps, then small
+     steps toward the viewer, so a modal lifts off its app without
      shouting. These six are fixed greys, chosen by eye (2026-12-11):
      they do not take the temperature's hue, and nothing else uses them. */
   --neutral-680: #454545;
@@ -212,7 +212,7 @@
                 caption, a group label, a placeholder, fine print. In light
                 it is as low as still passes 4.5:1 on the canvas and on a
                 row, hovered or chosen: 0.65 does not
-                (ds/scripts/check-contrast.mjs says where it may not go). */
+                (csds/scripts/check-contrast.mjs says where it may not go). */
   --text-strong:  light-dark( var(--ink),                          rgb(from var(--white) r g b / 0.95) );
   --text-default: light-dark( rgb(from var(--ink) r g b / 0.85),   rgb(from var(--white) r g b / 0.80) );
   --text-subtle:  light-dark( rgb(from var(--ink) r g b / 0.66),   rgb(from var(--white) r g b / 0.52) );
@@ -231,27 +231,27 @@
      link, the current page): it must reach 4.5:1, which pins every hue
      at the same lightness -- vivid for blue, muddy for orange or teal.
      --mark is the accent as a SHAPE (underlines, dividers, the end mark,
-     focus rings, the guide's tile): only 3:1 is needed, so each accent
-     uses its most vivid step that reaches 3:1 on the panel
+     focus rings, the chat's tile): only 3:1 is needed, so each accent
+     uses its most vivid step that reaches 3:1 on the app
      (--mark-light / --mark-dark in each accent block, measured). Text
      stays ink; the accent shows as marks -- as on the live site, where
      links are navy text with a vivid #1133FF underline. */
   --link:           light-dark( var(--accent-600),  var(--accent-400) );
   --mark:           light-dark( var(--mark-light),  var(--mark-dark)  );
   --link-hover:     light-dark( var(--accent-600),  var(--accent-300) );   /* in light, the link's own colour: its underline is what changes under the pointer */
-  --selection-bg:   light-dark( var(--pink-100),  var(--pink-800) );   /* pink whatever the accent (WEB-15) */
+  --selection-bg:   light-dark( var(--pink-100),  var(--pink-800) );   /* pink whatever the accent */
   --selection-text: light-dark( var(--ink), var(--white) );
 
   /* DEPTH -- back to front. Every background on the site is one of these
      four, so "how close is it to the viewer" has one answer:
 
-       canvas    the app itself, behind the panels       (furthest back)
-       base      a panel: the page, the guide
-       modal     one level up from a panel: a dialog, a card inside a panel
+       canvas    the app itself, behind the apps       (furthest back)
+       base      an app: the page, the chat
+       modal     one level up from an app: a dialog, a card inside an app
        dropdown  what opens over anything, a dialog included: drop-downs,
                  menus (closest; only a tooltip is in front of it)
 
-     Light: white panels on a pale canvas; depth reads from the shadows
+     Light: white apps on a pale canvas; depth reads from the shadows
      (tokens/effects.css: --shadow-raised, --shadow-overlay).
      Dark: shadows barely read on dark, so each level steps LIGHTER
      instead -- the darkest at the back, the lightest at the front.
@@ -260,14 +260,14 @@
   --bg-base:     light-dark( var(--white),       var(--neutral-975) );
   --bg-modal:      light-dark( var(--white),       var(--neutral-950) );
   --bg-dropdown:     light-dark( var(--white),       var(--neutral-925) );
-  /* The canvas as light from above (shell.css): the same colour, 2.5
+  /* The canvas as light from above (workspace.css): the same colour, 2.5
      points lighter at the top and darker at the bottom (2 in dark). */
   --bg-canvas-top:    light-dark( oklch(from var(--neutral-75) calc(l + 0.025) c h),
                                   oklch(from var(--neutral-1000) calc(l + 0.02) c h) );
   --bg-canvas-bottom: light-dark( oklch(from var(--neutral-75) calc(l - 0.025) c h),
                                   oklch(from var(--neutral-1000) calc(l - 0.02) c h) );
 
-  /* The sticky header: its panel's surface, slightly see-through. */
+  /* The sticky header: its app's surface, slightly see-through. */
   --bg-header:      light-dark( rgb(from var(--white) r g b / 0.9),
                                 rgb(from var(--neutral-975) r g b / 0.9) );
 
@@ -281,12 +281,12 @@
   --fill-strong:    light-dark( rgb(from var(--neutral-900) r g b / 0.12),
                                 rgb(from var(--white) r g b / 0.14) );
 
-  /* A panel's modal backdrop: the canvas colour -- the deepest level --
-     drawn over the panel, which is also blurred (--backdrop-blur). */
+  /* An app's modal backdrop: the canvas colour -- the deepest level --
+     drawn over the app, which is also blurred (--backdrop-blur). */
   --backdrop:       light-dark( rgb(from var(--neutral-75) r g b / 0.7),
                                 rgb(from var(--neutral-1000) r g b / 0.7) );
 
-  /* The guide's mark: a star in the accent with some volume. Lit from
+  /* The chat's mark: a star in the accent with some volume. Lit from
      above and a little to the left, like the canvas: a soft highlight
      where the light lands, the accent's lighter step at the top running
      to a deeper one at the bottom. Beneath it, the shadows a solid thing
@@ -374,7 +374,7 @@
   /* A tooltip stays dark in both schemes, with white text on it. */
   --bg-tooltip:      light-dark( var(--neutral-940), var(--neutral-680) );
   --text-on-tooltip: var(--white);
-  /* a shortcut's keys: a quiet fill, on a panel and on a tooltip */
+  /* a shortcut's keys: a quiet fill, on an app and on a tooltip */
   --fill-key:            var(--fill-subtle);
   --fill-key-on-tooltip: rgb(from var(--white) r g b / 0.14);
 
