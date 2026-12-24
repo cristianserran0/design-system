@@ -1,8 +1,10 @@
-# ds
+# Design system
 
 The design system behind [cristianserrano.ar](https://cristianserrano.ar), by Cristian Serrano. It is used by three apps there: the pages (Astro), the AI assistant (React), and a private analytics page (plain JavaScript).
 
 Plain CSS in layers, with every value in one place and no framework.
+
+[STRUCTURE.md](STRUCTURE.md) names the large parts of a screen (workspace, app, header, nav, content, panel, footer) and how they fit together.
 
 ## What is in it
 

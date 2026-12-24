@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `STRUCTURE.md`: the names for the large parts of a screen, and the rules between them.
+  The code follows in 0.2.0.
+
 ## 0.1.1
 
 - The token check also reads the last declaration of a block when it has no `;`.

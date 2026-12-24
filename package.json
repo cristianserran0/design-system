@@ -5,5 +5,5 @@
   "license": "MIT",
   "type": "module",
   "repository": { "type": "git", "url": "git+https://github.com/cristianserran0/design-system.git" },
-  "files": ["tokens", "core", "scoped", "icons", "behaviour", "scripts", "README.md", "CHANGELOG.md", "LICENSE"]
+  "files": ["tokens", "core", "scoped", "icons", "behaviour", "scripts", "README.md", "STRUCTURE.md", "CHANGELOG.md", "LICENSE"]
 }
