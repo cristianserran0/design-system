@@ -14,8 +14,12 @@
  *
  * What it reads: the system's own folder (the one above this script), and
  * every folder named on the command line, which is an app's own source:
- *   node ds/scripts/check-tokens.mjs src
+ *   node ds/scripts/check-tokens.mjs src public/js
  * The app's stylesheets and components are held to the same rules.
+ *
+ * It also lists the tokens nothing reads. That is a report, not a failure:
+ * a script can put a name together, and an app not named here can read one.
+ * A token kept on purpose says so in the comment on its line ("kept: why").
  *
  * Self-tests first, on fixtures with a known answer, so the gate cannot pass
  * by silently matching nothing.
@@ -41,9 +45,10 @@ const TYPE_VALUE = /^var\(--(?:type|weight)-[\w-]+\)$/;
 function lint(css) {
   const out = [];
   css = css.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
-  // Whole declarations, across line breaks. A selector (a:hover {) or an
-  // @media condition never reaches a ';' before its '{', so neither matches.
-  for (const m of css.matchAll(/([\w-]+)\s*:\s*([^;{}]+);/g)) {
+  // Whole declarations, across line breaks, up to a ';' or, for the last one
+  // in a block, its '}'. A selector (a:hover {) or an @media condition meets
+  // a '{' first, so neither matches.
+  for (const m of css.matchAll(/([\w-]+)\s*:\s*([^;{}]+)(?=[;}])/g)) {
     const [whole, prop, raw] = m;
     const value = raw.replace(/\s+/g, ' ').trim();
     const n = css.slice(0, m.index).split('\n').length;
@@ -60,6 +65,26 @@ function lint(css) {
   return out;
 }
 
+// Tokens nothing reads. `tokens` and `code` are lists of file contents. A
+// token is read when code names it, or when a token that is read does.
+function unread(tokens, code) {
+  const names = t => t.match(/--[a-zA-Z][\w-]*/g) || [];
+  const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|\s)\/\/.*$/gm, ' ');
+  const values = new Map(), kept = new Set(), read = new Set(code.flatMap(t => names(strip(t))));
+  for (const t of tokens) {
+    for (const m of t.matchAll(/(--[a-zA-Z][\w-]*)\s*:[^\n]*\/\*[^\n]*\bkept:/g)) kept.add(m[1]);
+    const rest = strip(t).replace(/(--[a-zA-Z][\w-]*)\s*:\s*([^;{}]+)(?=[;}])/g, (_, name, value) => {
+      values.set(name, [...(values.get(name) || []), ...names(value)]);
+      return '';
+    });
+    names(rest).forEach(n => read.add(n));   // a token file's own rules
+  }
+  const todo = [...read, ...kept];
+  kept.forEach(n => read.add(n));
+  while (todo.length) for (const n of values.get(todo.pop()) || []) if (!read.has(n)) { read.add(n); todo.push(n); }
+  return [...values.keys()].filter(n => !read.has(n)).sort();
+}
+
 // ---- self-test ----
 const DIRTY = `.a {
   color: #fff;
@@ -74,7 +99,8 @@ const DIRTY = `.a {
   font: 300 1rem/1.6 Inter;
   z-index: 10;
   --local: 4px;
-}`;
+}
+.b { margin: 3px }`;
 const CLEAN = `/* comments may say 16px, #fff and white */
 @media (max-width: 736px) {
   .a {
@@ -90,17 +116,27 @@ const CLEAN = `/* comments may say 16px, #fff and white */
 }`;
 const want = ['colour literal', 'colour literal', 'colour literal', 'literal 1rem', 'literal 200ms',
   'easing literal', 'literal 45deg', 'literal 8px', 'font-size not from a text style', 'literal 1rem',
-  'font not from a text style', 'z-index literal', 'custom property declared outside tokens/'];
+  'font not from a text style', 'z-index literal', 'custom property declared outside tokens/', 'literal 3px'];
 const got = lint(DIRTY).map(v => v[1]);
 const missing = want.filter(w => !got.includes(w));
 const dirtyLines = new Set(lint(DIRTY).map(v => v[0]));
-if (missing.length || dirtyLines.size !== 11) {
-  console.error(`SELF-TEST FAILED: violations not caught: ${missing.join('; ') || '(none)'}; declarations flagged ${dirtyLines.size}/11`);
+if (missing.length || dirtyLines.size !== 12) {
+  console.error(`SELF-TEST FAILED: violations not caught: ${missing.join('; ') || '(none)'}; declarations flagged ${dirtyLines.size}/12`);
   process.exit(1);
 }
 const falsePos = lint(CLEAN);
 if (falsePos.length) {
   console.error('SELF-TEST FAILED: clean fixture flagged:\n' + falsePos.map(v => `  ${v[0]}: ${v[1]}`).join('\n'));
+  process.exit(1);
+}
+
+const UNREAD = unread([`:root {
+  --used: 1px; --base: 2px; --built: var(--base);
+  --dead: 3px; --only-dead: 4px; --chain: var(--only-dead);
+  --held: 5px;   /* kept: may return */
+}`], ['.a { margin: var(--used) } /* --dead */', "ms('--built'); // --chain"]).join(' ');
+if (UNREAD !== '--chain --dead --only-dead') {
+  console.error(`SELF-TEST FAILED: unread tokens reported as: ${UNREAD || '(none)'}`);
   process.exit(1);
 }
 
@@ -130,10 +166,16 @@ for (const f of components) {
   });
 }
 
-console.log(`✓ self-test: fixtures caught 13/13 violations, 0 false positives`);
+console.log(`✓ self-test: fixtures caught ${want.length}/${want.length} violations, 0 false positives`);
 console.log(`checked ${sheets.length} stylesheets and ${components.length} components against ${tokenFiles.length} token files`);
 if (problems.length) {
   console.error(`\n${problems.length} value(s) outside tokens/:\n` + problems.join('\n'));
   process.exit(1);
 }
 console.log('✓ every value comes from tokens');
+
+// The checks themselves are left out: a token only they name styles nothing.
+const code = ROOTS.flatMap(d => walk(d, ['.css', '.js', '.mjs', '.ts', '.tsx', '.astro', '.html']))
+  .filter(f => !f.startsWith(TOKENS + path.sep) && !f.startsWith(path.join(SYSTEM, 'scripts') + path.sep));
+const idle = unread(tokenFiles.map(f => fs.readFileSync(f, 'utf8')), code.map(f => fs.readFileSync(f, 'utf8')));
+console.log(idle.length ? `${idle.length} token(s) nothing reads (a report, not a failure):\n  ${idle.join('\n  ')}` : '✓ every token is read');

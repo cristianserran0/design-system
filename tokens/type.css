@@ -27,7 +27,6 @@
    meta-small    aside inside a subheading (places),
                  the line under a case study's title   16 / 24 / 360
    caption       figure captions, notes, footer        14 / 20 / 360
-   overline      small uppercase label on imagery      14 / 20 / 700
    label         navigation, controls                  16 / 24 / 450
    label-small   a label over what it names            14 / 20 / 500
    chat          assistant messages                    16 / 24 / 360
@@ -81,7 +80,6 @@
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "Source Code Pro", Menlo, Consolas,
                "Liberation Mono", monospace;
 
-  --font-size-12: 0.75rem;
   --font-size-13: 0.8125rem;
   --font-size-14: 0.875rem;
   --font-size-16: 1rem;
@@ -93,11 +91,10 @@
   --font-size-32: 2rem;
   --font-size-44: 2.75rem;    /* narrow: display -- "Hi! I'm Cristian :)" fits one line from a 353px panel */
   --font-size-60: 3.75rem;
-  --font-size-66: 4.125rem;
+  --font-size-66: 4.125rem;   /* kept: an earlier page title size, which may return */
 
   /* Line heights are whole pixels, named by their px value like the sizes.
      As ratios (1.4, 1.6) they came out as fractions: 22.4px, 25.6px. */
-  --leading-16: 1rem;
   --leading-18: 1.125rem;
   --leading-20: 1.25rem;
   --leading-24: 1.5rem;
@@ -119,13 +116,11 @@
                       column's header, a group's name
        semibold  600  headings; what is chosen (the current page, section
                       or chat, an option that is on, the title naming the
-                      one open); the primary button; inline emphasis
-       bold      700  the capitals label (overline) */
+                      one open); the primary button; inline emphasis */
   --weight-text:     360;
   --weight-ui:       450;
   --weight-medium:   500;
   --weight-semibold: 600;
-  --weight-bold:     700;
 
   /* ---- text styles ---- */
   --type-display:              var(--weight-semibold) var(--font-size-60)/var(--leading-72) var(--font-sans);
@@ -156,9 +151,6 @@
   --type-key-tracking:         0;
   --type-fine:                 var(--weight-text) var(--font-size-13)/var(--leading-18) var(--font-sans);
   --type-fine-tracking:        0;
-  --type-overline:             var(--weight-bold) var(--font-size-14)/var(--leading-20) var(--font-sans);
-  --type-overline-tracking:    0.025rem;
-  --type-overline-case:        uppercase;   /* a label is set in capitals; a rule takes it as its text-transform */
   --type-label:                var(--weight-ui) var(--font-size-16)/var(--leading-24) var(--font-sans);
   --type-label-tracking:       -0.011rem;
   --type-label-small:          var(--weight-medium) var(--font-size-14)/var(--leading-20) var(--font-sans);

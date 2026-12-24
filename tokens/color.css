@@ -49,7 +49,7 @@
          tint does not glow on a dark panel. */
   --information: #3065ff;  --information-soft: #628cc0;
   --success:     #008f48;  --success-soft:     #59a57c;
-  --warning:     #c07800;  --warning-soft:     #d4a155;
+  --warning:     #c07800;
   --danger:      #e00024;  --danger-soft:      #dc4d73;
   /* danger as TEXT (a destructive menu item): deeper in light, lighter in
      dark, so it reaches 4.5:1 where the shape colours above do not */
@@ -142,7 +142,6 @@
    that reason (slate vs sky was ΔE 1.4 once punched).
    ------------------------------------------------------------ */
 [accent="blue"] {
-  --accent-h: 265;
   --mark-light: var(--accent-600);  --mark-dark: var(--accent-500);  --selected-light: var(--accent-600);
   --action-light: #0033ff;   /* the primary button in light mode: chosen by eye, a step purer than 600 */
   --accent-50: #f0f3f9;   --accent-100: #d2dffb;  --accent-200: #b2c9fa;  --accent-300: #8daff9;
@@ -302,12 +301,9 @@
   --bg-accent:      var(--mark-light);   /* white on it >= 3.1:1 for every accent */
   --text-on-accent: var(--white);
 
-  /* On imagery: text sits on a darkening scrim, in either scheme. */
-  --text-on-media:  var(--white);
   /* Behind someone else's logo: white in both modes. A logo is drawn for
      a white page (Globant's G is black), so it brings its page with it. */
   --bg-logo:        var(--white);
-  --scrim:          rgb(0 0 0 / 0.5);
 
   /* CONTROLS -- buttons, fields, the segmented control, tooltips.
        --border-default  a control's own edge (an outlined button, a field);
@@ -388,7 +384,7 @@
      a see-through tint behind a message. */
   --status-information: light-dark( var(--information), var(--information-soft) );
   --status-success:     light-dark( var(--success),     var(--success-soft) );
-  --status-warning:     light-dark( var(--warning),     #f0b428 );   /* dark: a brighter yellow than -soft, so the icon reads as yellow, not tan */
+  --status-warning:     light-dark( var(--warning),     #f0b428 );   /* dark: a brighter yellow, not a soft one as for the others, so the icon reads as yellow, not tan */
   --status-danger:      light-dark( var(--danger),      var(--danger-soft) );
   /* The tint: the vivid tone at 12% in light; in dark the SOFT tone at
      14%, not the vivid one -- the same job at far less saturation.

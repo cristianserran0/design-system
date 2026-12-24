@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1
+
+- The token check also reads the last declaration of a block when it has no `;`.
+- The token check lists the tokens nothing reads. It is a report, not a failure.
+  `/* kept: why */` on a token's line leaves it out.
+- Removed 16 tokens nothing read: `--accent-h`, `--content-inner`, `--duration-slow`,
+  `--font-size-12`, `--icon-filled-stroke`, `--leading-16`, `--scrim`, `--scrim-bottom`,
+  `--swatch-hover`, `--swatch-idle`, `--text-on-media`, `--type-overline`,
+  `--type-overline-case`, `--type-overline-tracking`, `--warning-soft`, and `--weight-bold`.
+
 ## 0.1.0
 
 First version as its own repository. Before this it lived in the `ds/` folder of

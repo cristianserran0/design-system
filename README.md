@@ -48,7 +48,7 @@ The scripts in `behaviour/` are plain files for the app to serve; mark the heade
 From the app's folder:
 
 ```
-node node_modules/ds/scripts/check-tokens.mjs src      # values outside tokens/, <style> and style=""
+node node_modules/ds/scripts/check-tokens.mjs src      # values outside tokens/, <style> and style=""; lists tokens nothing reads
 node node_modules/ds/scripts/check-contrast.mjs        # every text and shape pair, in a real browser
 node node_modules/ds/scripts/snapshot.mjs save a.json  # how every built page renders; then `compare`
 ```

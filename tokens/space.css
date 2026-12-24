@@ -61,7 +61,6 @@
   /* ---- named ---- */
   --gutter:         var(--space-8);    /* page edge to content */
   --content-max:    736px;             /* content column, gutters included */
-  --content-inner:  calc(var(--content-max) - 2 * var(--gutter));
   --page-min-height: 100svh;           /* a page is at least one screen tall, so its footer can rest at the bottom */
   /* A header's height comes from what it holds: a row of controls with
      12px above and below, like every panel's header. 56px with a mouse;
