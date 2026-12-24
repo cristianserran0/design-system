@@ -28,7 +28,7 @@ Plain CSS in layers, with every value in one place and no framework.
 Install from a tag:
 
 ```
-npm install github:cristianserran0/csds#v0.1.1
+npm install github:cristianserran0/design-system#v0.1.1
 ```
 
 Import the tokens first, then the files you need, in an order that keeps the layers (the site's own entry is [`src/styles/index.css`](https://github.com/cristianserran0/cristianserrano.ar/blob/master/src/styles/index.css)). Declare the layers once, before the imports:
