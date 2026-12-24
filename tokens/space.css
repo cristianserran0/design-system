@@ -73,6 +73,7 @@
 
   /* ---- workspace ---- */
   --frame-gap:       var(--space-2);   /* canvas showing around the apps */
+  --panel-size:      46%;              /* an open panel's share of its app; the content keeps the rest */
   /* The second app's DEFAULT width (before the visitor drags its border, and
      after a double-click on it): as wide as 400px, but leaving the page
      its "side" width, so opening the second app keeps the vertical menu where
@@ -148,9 +149,9 @@
 @container content (width < 520px) {
   [data-content], .app-body > footer { --gutter: var(--space-4); }
 }
-[data-app="beside"] > * { --gutter: var(--space-4); }
-@container beside (width >= 520px) {
-  [data-app="beside"] > * { --gutter: var(--space-8); }
+[data-app]:not([data-app="main"]) > * { --gutter: var(--space-4); }
+@container app (width >= 520px) {
+  [data-app]:not([data-app="main"]) > * { --gutter: var(--space-8); }
 }
 
   /* Touch screens: the default control is the large one, whole -- 40px

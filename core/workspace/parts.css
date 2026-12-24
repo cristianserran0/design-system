@@ -1,0 +1,146 @@
+/* Parts: an app with a rail, content, and a panel, each scrolling on its own
+   (STRUCTURE.md). For an app that stays put on the screen; an app that reads
+   as a page, scrolling as a whole, is app.css.
+
+   <div data-app="main">
+     <div class="app-parts" data-panel="open">
+       <header> … </header>
+       <nav> <ul class="menu"> … </ul> </nav>
+       <main> … </main>
+       <aside> <header> title · actions </header> … </aside>
+     </div>
+   </div>
+
+     data-panel="open"   the panel at the end shows; without it, it is away
+
+   BY THE APP'S WIDTH
+     from 1100px   rail, content, and panel side by side
+     from 664px    the rail stays while the panel is away; when it opens, the
+                   nav goes to a bar, so the content keeps its room
+     under 664px   the nav is a bar, and the panel covers the content
+
+   An app can sit inside: in the content, or in the panel, marked
+   data-app="embedded". It fills the room it is given. */
+
+@layer layout {
+  [data-app="main"]:has(> .app-parts) {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    container: app / inline-size;
+    background: var(--bg-base);
+  }
+  [data-app="embedded"] { position: relative; }
+
+  .app-parts {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template: "header header header" auto
+                   "nav content panel" minmax(0, 1fr)
+                   / var(--nav-rail-space) minmax(0, 1fr) 0%;
+    transition: grid-template-columns var(--duration-app) var(--ease-exit);
+  }
+  .app-parts[data-panel="open"] {
+    grid-template-columns: var(--nav-rail-space) minmax(0, 1fr) var(--panel-size);
+    transition: grid-template-columns var(--duration-app) var(--ease-enter);
+  }
+
+  .app-parts > header {
+    grid-area: header;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+  .app-parts > header > :last-child { margin-inline-start: auto; display: flex; gap: var(--space-1); }
+
+  .app-parts > nav {
+    grid-area: nav;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+    padding: var(--space-3);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  .app-parts > main {
+    grid-area: content;
+    isolation: isolate;   /* what stacks inside stays under a panel that covers it */
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  /* The panel: it fades and slides in with the room made for it. */
+  .app-parts > aside {
+    grid-area: panel;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-inline-start: var(--border-hairline) solid var(--border-subtle);
+    background: var(--bg-base);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--duration-app) var(--ease-exit),
+                visibility var(--duration-instant) linear var(--duration-app);
+  }
+  .app-parts[data-panel="open"] > aside {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--duration-app) var(--ease-enter);
+  }
+  .app-parts > aside > header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-3);
+  }
+  .app-parts > aside > header h2 {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline-start: var(--space-1);
+    font: var(--type-control);
+    letter-spacing: var(--type-ui-tracking);
+    font-weight: var(--weight-semibold);
+    color: var(--text-strong);
+  }
+
+  /* The nav as a bar: one row, scrolling sideways if it must. What is only
+     for a rail (data-rail) waits for one. */
+  @container app (width < 1100px) {
+    .app-parts[data-panel="open"] {
+      grid-template: "header header" auto
+                     "nav nav" auto
+                     "content panel" minmax(0, 1fr)
+                     / minmax(0, 1fr) var(--panel-size);
+      & > nav { flex-direction: row; padding-block: 0 var(--space-2); overflow: auto hidden; }
+      & > nav > .menu { flex: none; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; }
+      & > nav > [data-rail] { display: none; }
+    }
+  }
+  @container app (width < 664px) {
+    .app-parts,
+    .app-parts[data-panel="open"] {
+      grid-template: "header" auto
+                     "nav" auto
+                     "content" minmax(0, 1fr)
+                     / minmax(0, 1fr);
+      & > nav { flex-direction: row; padding-block: 0 var(--space-2); overflow: auto hidden; }
+      & > nav > .menu { flex: none; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; }
+      & > nav > [data-rail] { display: none; }
+      & > aside { grid-area: content; z-index: var(--z-lift); border: none; }
+    }
+  }
+}

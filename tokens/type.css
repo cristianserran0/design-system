@@ -204,8 +204,8 @@
     --type-body: var(--weight-text) var(--font-size-16)/var(--leading-24) var(--font-sans);
   }
 }
-@container beside (width >= 520px) {
-  [data-app="beside"] > * {
+@container app (width >= 520px) {
+  [data-app]:not([data-app="main"]) > * {
     --type-chat: var(--weight-text) var(--font-size-16)/var(--leading-26) var(--font-sans);
   }
 }

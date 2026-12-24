@@ -24,12 +24,15 @@
    scrolling the window, and the second app is a sheet over it. */
 
 @layer layout {
+  /* An app's own width decides its layout. (The main app's is asked of its
+     content, app.css, or of the whole app, parts.css.) */
+  [data-app]:not([data-app="main"]) { container: app / inline-size; }
+
   /* The app beside, at every width: hidden until it is open. Leaving, it
      accelerates away, then hides (so it drops out of the tab order). */
   [data-app="beside"] {
     position: fixed;
     z-index: var(--z-app);
-    container: beside / inline-size;   /* its own width decides its layout */
     visibility: hidden;
     transition: transform var(--duration-app) var(--ease-exit),
                 visibility var(--duration-instant) linear var(--duration-app);

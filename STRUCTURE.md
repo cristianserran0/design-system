@@ -107,6 +107,7 @@ keep working is neither.
 
 ## What exists today
 
-Alone, beside, and sheet, and a modal dialog inside one app. Embedded apps,
-floating apps, and panels have names so that they fit when they are needed.
+Alone, beside, sheet, and embedded; a modal dialog inside one app; and a panel at
+the end, inline or covering the content. Floating apps, a panel at the start, and
+a panel that can be resized have names so that they fit when they are needed.
 They get code when an app needs them.

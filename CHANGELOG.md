@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- `core/workspace/parts.css`: an app with a rail, content, and a panel, each scrolling on
+  its own (`.app-parts`, `data-panel="open"`). The nav goes to a bar, and the panel covers
+  the content, by the app's own width.
+- `data-app="embedded"`: an app inside another's content or panel.
+- An app's own width is asked with `@container app` wherever it sits; it was
+  `@container beside`.
+
 ## 0.3.1
 
 - `Workspace.letGo()`: stops keeping the reader's place, for a move made on purpose.
