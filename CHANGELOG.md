@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3
+
+- The app beside takes the same gutter as the main one: 16px, and 32px from 520px of its
+  own width. `--chat-padding-inline` (20px at every width) is gone.
+- `--table-hang` is `--chat-box-hang`: the 4px a table is set out past the text, now for
+  the prompt input as well.
+
 ## 0.2.2
 
 - One step between a wide and a narrow app, at 520px. It was two: 560px for the line

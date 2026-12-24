@@ -143,11 +143,14 @@
   --focus-room:     calc(var(--focus-offset) + var(--border-accent));   /* what the ring needs outside its element: room a scroller must leave, or it clips the ring */
 }
 
-/* Phones: the page gutter halves (32 -> 16 px), so a 390 px screen keeps
-   358 px for text instead of 326. Scoped to the main app's width (a
-   container query), like the rest of the layout. */
+/* Narrow: the gutter halves (32 -> 16 px), so a 390 px screen keeps 358 px
+   for text instead of 326. Each app by its own width, at the same step. */
 @container content (width < 520px) {
   [data-content], .app-body > footer { --gutter: var(--space-4); }
+}
+[data-app="beside"] > * { --gutter: var(--space-4); }
+@container beside (width >= 520px) {
+  [data-app="beside"] > * { --gutter: var(--space-8); }
 }
 
   /* Touch screens: the default control is the large one, whole -- 40px
