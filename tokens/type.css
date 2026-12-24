@@ -182,7 +182,7 @@
    The page follows its own app's width, like the rest of its layout
    (entry.css, app.css, prose.css): a page squeezed by a wide app
    beside on a desktop is as narrow as a phone, and reads like one. */
-@container content (max-width: 500px) {
+@container content (width < 520px) {
   [data-content], .app-body > footer {
     --type-display:          var(--weight-semibold) var(--font-size-44)/var(--leading-52) var(--font-sans);
     --type-display-tracking: -0.106rem;   /* the same proportion as at 60px */
@@ -199,12 +199,12 @@
    (data-app) -- so a page squeezed beside a wide one gets 24 and
    the widened second app gets 26. By default the page is wide (26, above)
    and the second app narrow (24, above); these flip them. */
-@container content (max-width: 559px) {
+@container content (width < 520px) {
   [data-content], .app-body > footer {
     --type-body: var(--weight-text) var(--font-size-16)/var(--leading-24) var(--font-sans);
   }
 }
-@container beside (min-width: 560px) {
+@container beside (width >= 520px) {
   [data-app="beside"] > * {
     --type-chat: var(--weight-text) var(--font-size-16)/var(--leading-26) var(--font-sans);
   }

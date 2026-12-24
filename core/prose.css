@@ -186,9 +186,8 @@
   .prose .drawing[data-scheme="dark"] { display: none; }
   .prose .drawing[data-scheme="light"] img { color-scheme: light; }
   .prose .drawing > [data-room="narrow"] { display: none; }
-  /* below these widths the smallest labels of the wide drawing would be
-     under about 12px */
-  @container content (max-width: 744px) {
+  /* with the rest of a narrow app (tokens/space.css, "narrow") */
+  @container content (width < 520px) {
     .prose .drawing:has(> [data-room="narrow"]) > [data-room="wide"] { display: none; }
     .prose .drawing > [data-room="narrow"] { display: block; }
   }
@@ -206,17 +205,8 @@
     box-shadow: var(--shadow-md);
   }
 
-  /* A wide figure's narrow drawing takes over sooner. It is laid out for
-     the column, so there the figure stays in the column. Two conditions,
-     one set of rules each: a small window, and a narrow app in any window. */
-  @media (max-width: 1000px) {
-    .prose figure.wide .drawing:has(> [data-room="narrow"]) > [data-room="wide"] { display: none; }
-    .prose figure.wide .drawing > [data-room="narrow"] { display: block; }
-  }
-  @container content (max-width: 800px) {
-    .prose figure.wide .drawing:has(> [data-room="narrow"]) > [data-room="wide"] { display: none; }
-    .prose figure.wide .drawing > [data-room="narrow"] { display: block; }
-  }
+  /* A narrow drawing is laid out for the column, so a wide figure showing it
+     stays in the column. */
   .prose figure.wide .drawing > [data-room="narrow"] {
     width: 100%;
     max-width: 100%;
@@ -255,7 +245,7 @@
     gap: var(--space-8);
   }
   .prose > header > .facts { margin-top: var(--space-before-section); }
-  @container content (max-width: 500px) {
+  @container content (width < 520px) {
     .prose .facts { grid-template-columns: repeat(2, 1fr); }
   }
 }

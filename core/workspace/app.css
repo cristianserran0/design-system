@@ -64,7 +64,7 @@
     text-decoration: none;
   }
 
-  @container header (max-width: 560px) {
+  @container header (width < 520px) {
     .nav-bar,
     .nav-bar ul { gap: var(--space-4); }
     .nav-bar {

@@ -13,7 +13,11 @@
    Breakpoints cannot be tokens: var() is not allowed inside
    @media. They are listed here so there is still one place to
    read them, and every @media in the codebase uses one of these:
-     narrow   max-width: 500px     phones
+     narrow   under 520px          a phone, or an app squeezed towards one: type, line
+                                   height, gaps, margins, columns, and figures all
+                                   change here, at once. Set by the home page's title,
+                                   which still fits one line at its large size. (The
+                                   menu folds when its pages do not fit: nav-overflow.js)
      content  736px                the content column (--content-max)
      wide     1200px               full-bleed images stop bleeding
      workspace 663px               below it the second app covers the main. From 664px the two
@@ -48,7 +52,7 @@
   --space-24: 6rem;
 
   /* The page's large vertical gaps, by role. Narrow pages (the main app
-     at 500px or less) take smaller ones, on the same curve as the type
+     under 520px) take smaller ones, on the same curve as the type
      (end of this file): the gaps were the same at every width while the
      text came down. */
   --space-page-top:          var(--space-24);   /* above a page's title, under the top bar */
@@ -142,7 +146,7 @@
 /* Phones: the page gutter halves (32 -> 16 px), so a 390 px screen keeps
    358 px for text instead of 326. Scoped to the main app's width (a
    container query), like the rest of the layout. */
-@container content (max-width: 500px) {
+@container content (width < 520px) {
   [data-content], .app-body > footer { --gutter: var(--space-4); }
 }
 
@@ -163,7 +167,7 @@
   /* Narrow: the large gaps come down with the type. The page top keeps
      its full height, so the title has air under the top bar; the gaps
      right under a title tighten most. */
-  @container content (max-width: 500px) {
+  @container content (width < 520px) {
     [data-content] {
       --space-after-title:       var(--space-8);
       --space-before-section:    var(--space-10);

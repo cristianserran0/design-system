@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- One step between a wide and a narrow app, at 520px. It was two: 560px for the line
+  height, and 500px for titles, spacing, margins, and columns.
+- A figure's narrow drawing shows below the same 520px. Wide figures no longer have a
+  limit of their own.
+
 ## 0.2.1
 
 - A figure with a drawing for narrow pages (`.drawing`, `data-room`) picks it by the

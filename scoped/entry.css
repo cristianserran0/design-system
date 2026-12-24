@@ -325,7 +325,7 @@
      under the logo. (The content column dissolves into the entry's grid
      to allow that.) A list of roles keeps its line under the middle of
      the logo, and its text lines up with the header's beside the logo. */
-  @container content (max-width: 500px) {
+  @container content (width < 520px) {
     .entry > div,
     .entry-role { display: contents; }
     .entry > .entry-logo {

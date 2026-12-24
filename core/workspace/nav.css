@@ -210,7 +210,7 @@
   .nav-bar[data-measuring] .nav-links { display: flex; }
   .nav-bar[data-measuring] .nav-more:not([hidden]) { display: inline-flex; }
   .nav-bar[data-measuring] .menu-trigger[data-kind="pages"] { position: absolute; visibility: hidden; }
-  @container header (max-width: 560px) {
+  @container header (width < 520px) {
     .nav-bar:not([data-fit]) :is(.nav-links, .nav-more) { display: none; }
     .nav-bar:not([data-fit]) .menu-trigger[data-kind="pages"] { display: inline-flex; }
   }
