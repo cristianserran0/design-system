@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+- A drop-down's list scrolls to the panel's own edge where it is the first or last thing in it.
+  It was cut 4px before, with an empty strip after it. A row reached with the arrows keeps
+  its focus ring inside the edge.
+
 ## 0.8.0
 
 - A dropdown's list can have a search (`.menu-search`), which it turns on by having one. The

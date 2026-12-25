@@ -89,6 +89,21 @@
        edges, taken back outside them so nothing else moves */
     margin: calc(-1 * var(--focus-room));
     padding: var(--focus-room);
+    scroll-padding-block: var(--focus-room);
+  }
+  /* Where the list is the panel's first or last thing, it scrolls to the
+     panel's own edge: a row is cut there, not a few pixels before it. (What is
+     hidden, or only for a screen reader, doesn't count as after it.) */
+  .dropdown > .menu:first-child {
+    max-height: calc(var(--menu-max) + var(--space-2) - var(--focus-room));
+    margin-top: calc(-1 * var(--space-2));
+    padding-top: var(--space-2);
+    scroll-padding-top: var(--space-2);
+  }
+  .dropdown > .menu:not(:has(~ :not([hidden], [role="status"]))) {
+    margin-bottom: calc(-1 * var(--space-2));
+    padding-bottom: var(--space-2);
+    scroll-padding-bottom: var(--space-2);
   }
   /* ---- the search ---- */
   .menu-search {
