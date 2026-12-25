@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- `core/components/source.css`: a source, the small link at the end of a sentence that says where
+  it comes from.
+
 ## 0.5.0
 
 - `mcp/server.mjs`: the system for a coding agent, as a local MCP server with three

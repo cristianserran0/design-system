@@ -68,6 +68,7 @@
   --shot-max:           12.5rem;   /* 200px: that screenshot, in the question it went with */
   /* a shortcut's keys (components/shortcut.css): 20px tall, 6px each side,
      8px clear of the action's name */
+  --source-height:      var(--leading-20);   /* a source chip: a caption's line, inside a line of text */
   --key-height:         var(--leading-20);
   --key-pad:            0.375rem;
   --key-gap:            var(--space-2);

@@ -1,0 +1,36 @@
+/* Source: where what was just said comes from. A small link at the end of a
+   sentence, named after the page it goes to.
+
+     <p>He led a team of eight designers. <a class="source" href="/#experience">CV</a></p>
+
+   The sentence stands without it, so it is quieter than a link in the text:
+   a chip's fill, no underline, the size of a caption. One for a sentence, and
+   none where the text itself links to the page.
+
+   A link, not a control: it has no pressed state of its own, and it breaks
+   onto the next line whole. */
+
+@layer components {
+  .source {
+    display: inline-block;
+    max-width: 100%;
+    height: var(--source-height);
+    padding: 0 var(--key-pad);
+    overflow: clip;            /* not hidden: that would take its baseline off the sentence's */
+    border-radius: var(--radius-sm);
+    background-color: var(--fill-subtle);
+    color: var(--text-default);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    vertical-align: baseline;
+    white-space: nowrap;
+    transition: background-color var(--duration-interaction) var(--ease-standard),
+                color var(--duration-interaction) var(--ease-standard);
+  }
+  .source:hover {
+    background-color: var(--fill-selected);
+    color: var(--text-selected);
+  }
+}
