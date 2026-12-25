@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0
+
+- `mcp/server.mjs`: the system for a coding agent, as a local MCP server with three
+  read-only tools: `list_components`, `get_component`, and `check_snippet`.
+- The checks take `--json`, and answer in the shape of `scripts/output.schema.json`: a
+  stable code, the file, the line, what was found, and the fix.
+- Their exit codes tell three cases apart: 0 passed, 1 violations, 2 the check could not
+  run. No browser, a wrong argument, and a failed self-test were 1 before.
+- `check-tokens` catches a `var()` of a token that does not exist, and says what to use
+  instead of each value it finds.
+- The snapshot leaves stand-in fonts out: whether one was used depends on timing, and it was
+  reported as a difference.
+- `CHROME` sets the browser the checks use.
+
 ## 0.4.0
 
 - `core/workspace/parts.css`: an app with a rail, content, and a panel, each scrolling on

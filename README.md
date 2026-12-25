@@ -16,6 +16,7 @@ Plain CSS in layers, with every value in one place and no framework.
 | `icons/` | The icon set as data, drawn by `core/components/Icon.astro`. |
 | `behaviour/` | The scripts the components need: tooltips, the mode button, the side menu, the scrollbar. They know nothing of any app. |
 | `scripts/` | The checks that hold the system to its rules. |
+| `mcp/` | The system for a coding agent: a local MCP server. |
 
 ## Rules
 
@@ -30,7 +31,7 @@ Plain CSS in layers, with every value in one place and no framework.
 Install from a tag:
 
 ```
-npm install github:cristianserran0/design-system#v0.4.0
+npm install github:cristianserran0/design-system#v0.5.0
 ```
 
 Import the tokens first, then the files you need, in an order that keeps the layers (the site's own entry is [`src/styles/index.css`](https://github.com/cristianserran0/cristianserrano.ar/blob/master/src/styles/index.css)). Declare the layers once, before the imports:
@@ -55,7 +56,33 @@ node node_modules/csds/scripts/check-contrast.mjs        # every text and shape 
 node node_modules/csds/scripts/snapshot.mjs save a.json  # how every built page renders; then `compare`
 ```
 
-The contrast check and the snapshot need Chrome or Chromium.
+The contrast check and the snapshot need Chrome or Chromium (`CHROME` sets its path).
+
+They answer in words. With `--json` they answer as data, in the shape of [`scripts/output.schema.json`](scripts/output.schema.json), with a stable code, the file, the line, and the fix for each violation. The exit code tells the three cases apart:
+
+| Exit code | |
+|---|---|
+| 0 | Passed |
+| 1 | Violations |
+| 2 | The check could not run, so it says nothing about the code |
+
+`npm test` in this repository exercises all three.
+
+## For a coding agent
+
+A local MCP server, read-only, with no dependencies and no network:
+
+```
+claude mcp add csds -- node node_modules/csds/mcp/server.mjs
+```
+
+| Tool | |
+|---|---|
+| `list_components` | Every component, and what it is for |
+| `get_component` | One component: its markup, options, stylesheet, script, and tokens |
+| `check_snippet` | A piece of CSS or HTML against the rules, with the token to use for each thing it finds |
+
+What it says is read from each component's opening comment, the token files, and the rules `check-tokens` enforces, so there is no second description to keep up to date. It does not judge how something looks, and it does not measure contrast. [One session with it](docs/mcp-session.md), with nothing else to go by.
 
 ## Credits and licence
 

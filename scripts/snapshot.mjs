@@ -12,26 +12,34 @@
  * (classes removed, <hgroup> added) and the snapshot still matches as long
  * as the page looks the same. That is the point: it verifies the render,
  * not the source.
+ *
+ * --json answers as data, and the exit code says whether it passed (0), found
+ * differences (1), or could not run (2): lib/report.mjs.
  */
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { execFile } from 'child_process';
+import { reporter } from './lib/report.mjs';
 
-const [mode, file] = process.argv.slice(2);
+const USAGE = 'usage: node csds/scripts/snapshot.mjs save|compare <file> [--json]';
+const report = reporter('snapshot', USAGE);
+
+const [mode, file] = report.args;
 if (!['save', 'compare'].includes(mode) || !file) {
-  console.error('usage: node csds/scripts/snapshot.mjs save|compare <file>');
-  process.exit(2);
+  report.error('bad-argument', 'It needs save or compare, and a file.', USAGE, USAGE);
 }
 
-const CHROME = [
+const CHROME = [process.env.CHROME,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
-].find(p => fs.existsSync(p));
-if (!CHROME) { console.error('No Chrome/Chromium found.'); process.exit(1); }
+].find(p => p && fs.existsSync(p));
+if (!CHROME) report.error('no-browser', 'No Chrome/Chromium found.', 'Set CHROME to its path.');
 
 const DIST = path.resolve('dist');
+if (!fs.existsSync(DIST)) report.error('no-build', `There is no dist/ in ${process.cwd()}.`, 'Build the site first, and run it from the site\'s folder.');
+if (mode === 'compare' && !fs.existsSync(file)) report.error('no-such-file', `There is no snapshot "${file}".`, `Make one from the version to compare with: snapshot.mjs save ${file}`);
 const WIDTHS = [1280, 1024, 390];
 const pages = [];
 (function walk(d) {
@@ -81,7 +89,7 @@ addEventListener('load', async () => {
   const d = document.documentElement, res = {};
   for (const s of ['light', 'dark']) { d.setAttribute('scheme', s); res[s] = take(); }
   res.height = document.documentElement.scrollHeight;
-  res.fonts = [...document.fonts].filter(f => f.status === 'loaded')
+  res.fonts = [...document.fonts].filter(f => f.status === 'loaded' && !/ Fallback"?$/.test(f.family))   // a stand-in shows only while the real one is late
     .map(f => f.family.replace(/"/g, '') + ' ' + f.weight + ' ' + f.style).sort();
   const pre = document.createElement('pre'); pre.id = '__snap';
   pre.textContent = JSON.stringify(res); document.body.append(pre);
@@ -132,23 +140,23 @@ server.close();
 const keys = Object.keys(snap).sort();
 // Self-test: a snapshot that recorded nothing would compare equal to anything.
 for (const k of keys) {
-  if (snap[k].light.length < 5) { console.error(`SELF-TEST FAILED: ${k} recorded only ${snap[k].light.length} items`); process.exit(1); }
-  if (!snap[k].fonts.some(f => f.startsWith('Inter '))) console.warn(`warning: Inter not loaded on ${k} (fonts: ${snap[k].fonts.join(', ') || 'none'})`);
+  if (snap[k].light.length < 5) report.error('self-test-failed', `${k} recorded only ${snap[k].light.length} items`, 'The page may be empty, or its script failed: open it in a browser.', `SELF-TEST FAILED: ${k} recorded only ${snap[k].light.length} items`);
+  if (!snap[k].fonts.some(f => f.startsWith('Inter '))) report.complain(`warning: Inter not loaded on ${k} (fonts: ${snap[k].fonts.join(', ') || 'none'})`);
 }
 
 if (mode === 'save') {
   fs.writeFileSync(file, JSON.stringify(snap));
   const n = keys.reduce((a, k) => a + snap[k].light.length, 0);
-  console.log(`saved ${keys.length} renders (${pages.length} pages × ${WIDTHS.length} widths × 2 schemes), ${n} items per scheme -> ${file}`);
-  process.exit(0);
-}
+  report.say(`saved ${keys.length} renders (${pages.length} pages × ${WIDTHS.length} widths × 2 schemes), ${n} items per scheme -> ${file}`);
+  report.done({ summary: { renders: keys.length, pages: pages.length, items: n, file } });
+} else {
 
 const old = JSON.parse(fs.readFileSync(file, 'utf8'));
 const show = o => o.kind === 'text' ? `"${o.text.slice(0, 40)}"` : `<${o.tag}>`;
-let bad = 0;
+let bad = 0; const violations = [];
 for (const k of [...new Set([...Object.keys(old), ...keys])].sort()) {
   const a = old[k], b = snap[k];
-  if (!a || !b) { console.log(`✗ ${k}: ${a ? 'missing now' : 'new page'}`); bad++; continue; }
+  if (!a || !b) { report.say(`✗ ${k}: ${a ? 'missing now' : 'new page'}`); bad++; violations.push({ code: a ? 'page-missing' : 'page-new', found: k, message: a ? 'this page is no longer built' : 'this page was not in the snapshot', fix: 'If that is meant, save the snapshot again.' }); continue; }
   const lines = [];
   if (a.height !== b.height) lines.push(`  page height ${a.height} -> ${b.height}`);
   if (a.fonts.join() !== b.fonts.join()) lines.push(`  fonts [${a.fonts}] -> [${b.fonts}]`);
@@ -167,7 +175,8 @@ for (const k of [...new Set([...Object.keys(old), ...keys])].sort()) {
       }
     }
   }
-  if (lines.length) { bad++; console.log(`✗ ${k}  (${lines.length} differences)\n` + lines.slice(0, 25).join('\n') + (lines.length > 25 ? `\n  ... +${lines.length - 25} more` : '')); }
+  if (lines.length) { bad++; violations.push({ code: 'render-differs', found: k, message: `${lines.length} differences`, changes: lines.map(l => l.trim()), fix: 'If the change is meant, save the snapshot again.' }); report.say(`✗ ${k}  (${lines.length} differences)\n` + lines.slice(0, 25).join('\n') + (lines.length > 25 ? `\n  ... +${lines.length - 25} more` : '')); }
 }
-console.log(bad ? `\n${bad} of ${keys.length} renders differ` : `✓ all ${keys.length} renders identical`);
-process.exit(bad ? 1 : 0);
+report.say(bad ? `\n${bad} of ${keys.length} renders differ` : `✓ all ${keys.length} renders identical`);
+report.done({ summary: { renders: keys.length, differ: bad }, violations });
+}

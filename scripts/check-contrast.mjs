@@ -6,22 +6,28 @@
  * matching the role block after a selector changed and passed on zero roles.
  * The tokens now use oklch() with calc() and var(), which no small parser should
  * be trusted with at all. So: render, read getComputedStyle, check the numbers.
+ *
+ * --json answers as data, and the exit code says whether it passed (0), found
+ * violations (1), or could not run (2): lib/report.mjs.
  */
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
+import { reporter } from './lib/report.mjs';
 
-const CHROME = [
+const report = reporter('contrast', 'Usage: node check-contrast.mjs [--json]');
+const broken = (words) => report.error('self-test-failed', words, 'The check is not to be trusted until this is fixed: it is in csds/scripts/, or a colour token is not valid CSS.', `SELF-TEST FAILED: ${words}`);
+
+const CHROME = [process.env.CHROME,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
-].find(p => fs.existsSync(p));
+].find(p => p && fs.existsSync(p));
 
 if (!CHROME) {
-  console.error('No Chrome/Chromium found; cannot resolve oklch() tokens.');
-  console.error('Set CONTRAST_CHECK_OPTIONAL=1 to skip this gate deliberately.');
-  process.exit(process.env.CONTRAST_CHECK_OPTIONAL ? 0 : 1);
+  if (process.env.CONTRAST_CHECK_OPTIONAL) { report.complain('No Chrome/Chromium found; contrast was not checked.'); process.exit(0); }
+  report.error('no-browser', 'No Chrome/Chromium found; cannot resolve oklch() tokens.', 'Set CHROME to its path, or CONTRAST_CHECK_OPTIONAL=1 to skip this gate deliberately.');
 }
 
 const css = fs.readFileSync(path.resolve(import.meta.dirname, '../tokens/color.css'), 'utf8');
@@ -135,7 +141,7 @@ try {
 } finally { fs.unlinkSync(tmp); }
 
 const m = dom.match(/<pre id="o">([\s\S]*?)<\/pre>/);
-if (!m) { console.error('Browser produced no output.'); process.exit(1); }
+if (!m) report.error('no-output', 'Browser produced no output.', 'Run it again; if it stays, open Chrome once by hand to see whether it starts.');
 const rows = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')
                             .replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
 
@@ -143,8 +149,7 @@ const rows = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')
 // failure mode this gate exists to prevent.
 const want = SCHEMES.length * TEMPS.length * ACCENTS.length;
 if (rows.length !== want) {
-  console.error(`SELF-TEST FAILED: expected ${want} appearances, browser returned ${rows.length}`);
-  process.exit(1);
+  broken(`expected ${want} appearances, browser returned ${rows.length}`);
 }
 const rgb = v => Array.isArray(v) && v.length === 3 && v.every(x => Number.isInteger(x) && x >= 0 && x <= 255) ? v : [];
 const unresolved = [];
@@ -154,17 +159,19 @@ for (const r of rows)
     if (rgb(r.roles[k]).length !== 3)
       unresolved.push(`${r.scheme}/${r.temp}/${r.accent} ${k} = ${JSON.stringify(r.roles[k])} (raw ${r.raw?r.raw[k]:'?'})`);
 if (unresolved.length) {
-  console.error(`SELF-TEST FAILED: ${unresolved.length} role(s) did not resolve to a colour:`);
-  unresolved.slice(0, 8).forEach(u => console.error('  ' + u));
-  process.exit(1);
+  broken(`${unresolved.length} role(s) did not resolve to a colour:\n` + unresolved.slice(0, 8).map(u => '  ' + u).join('\n'));
 }
-console.log(`✓ self-test: ${rows.length} appearances × ${ALL.length} roles all resolved by the browser`);
+report.say(`✓ self-test: ${rows.length} appearances × ${ALL.length} roles all resolved by the browser`);
 
 const lum = c => { const v = c.map(x => x / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
   return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-let n = 0; const fails = [];
+let n = 0; const fails = [], violations = [];
+const fail = (r, f, b, v, needs) => violations.push({
+  code: needs === 3 ? 'low-contrast-shape' : 'low-contrast-text', file: 'tokens/color.css', scheme: r.scheme, found: `${f} on ${b}`, ratio: +v.toFixed(2), needs,
+  message: `${f} on ${b} is ${v.toFixed(2)}:1 in ${r.scheme}`, fix: `It needs ${needs}:1. Change one of the two in tokens/color.css, or do not use them together.`,
+});
 for (const r of rows)
   for (const f of FG) for (const b of BG) {
     // Fills (hovers, chat bubbles, inputs, the chosen option, image
@@ -176,7 +183,7 @@ for (const r of rows)
     if (f === '--text-subtle' && SUBTLE_NOT_ON.includes(b)) continue;
     if (f.startsWith('--link') && (b.includes('--fill-') || b.includes('--state-'))) continue;
     const v = ratio(rgb(r.roles[over(f, b)]), rgb(r.roles[b])); n++;
-    if (v < 4.5) fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}` +
+    if (v < 4.5) fail(r, f, b, v, 4.5) && fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}` +
                             `  rgb(${r.roles[over(f, b)]}) / rgb(${r.roles[b]})  ${v.toFixed(2)}:1`);
   }
 // CONTRAST_WORST=--text-subtle prints that text's lowest ratio on each of its backgrounds, per scheme
@@ -185,22 +192,22 @@ for (const r of rows)
   for (const [f, b] of TEXT) {
     const v = ratio(rgb(r.roles[over(f, b)]), rgb(r.roles[b])); n++;
     if (f === process.env.CONTRAST_WORST) { const k = `${r.scheme}  ${f.slice(2)} on ${b.slice(2)}`; if (!(v >= (worst[k] || {}).v)) worst[k] = { v, where: `${r.temp}/${r.accent}` }; }
-    if (v < 4.5) fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}  ${v.toFixed(2)}:1`);
+    if (v < 4.5) fail(r, f, b, v, 4.5) && fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}  ${v.toFixed(2)}:1`);
   }
-for (const [k, e] of Object.entries(worst)) console.log(`  ${k}: lowest ${e.v.toFixed(2)}:1 (${e.where})`);
+for (const [k, e] of Object.entries(worst)) report.say(`  ${k}: lowest ${e.v.toFixed(2)}:1 (${e.where})`);
 for (const r of rows)
   for (const [f, b] of [...MARKS, ...ICONS]) {
     const v = ratio(rgb(r.roles[over(f, b)]), rgb(r.roles[b])); n++;
-    if (v < 3) fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}  ${v.toFixed(2)}:1 (shapes need 3:1)`);
+    if (v < 3) fail(r, f, b, v, 3) && fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}  ${v.toFixed(2)}:1 (shapes need 3:1)`);
   }
-console.log(`${SCHEMES.length}×${TEMPS.length}×${ACCENTS.length} = ${rows.length} appearances, ${n} pairs (text 4.5:1, shapes 3:1)\n`);
+report.say(`${SCHEMES.length}×${TEMPS.length}×${ACCENTS.length} = ${rows.length} appearances, ${n} pairs (text 4.5:1, shapes 3:1)\n`);
 if (process.env.CONTRAST_SUMMARY) {
   // one line per failing pair, with its worst ratio and how often it fails
   const by = {};
   for (const f of fails) { const [, where, pair, ratio] = f.match(/^\s+(\S+)\s+(.+? on \S+).*?([\d.]+):1/) || [];
     const e = by[pair] ||= { n: 0, worst: 99, where: '' }; e.n++; if (+ratio < e.worst) { e.worst = +ratio; e.where = where; } }
-  for (const [pair, e] of Object.entries(by)) console.log(`  ${pair}: fails in ${e.n}/${rows.length}, worst ${e.worst}:1 (${e.where})`);
+  for (const [pair, e] of Object.entries(by)) report.say(`  ${pair}: fails in ${e.n}/${rows.length}, worst ${e.worst}:1 (${e.where})`);
 }
-console.log(fails.length ? `FAILURES (${fails.length}):\n` + fails.slice(0, 20).join('\n') +
+report.say(fails.length ? `FAILURES (${fails.length}):\n` + fails.slice(0, 20).join('\n') +
   (fails.length > 20 ? `\n  ... +${fails.length - 20} more` : '') : '✓ every pair passes');
-process.exit(fails.length ? 1 : 0);
+report.done({ summary: { appearances: rows.length, pairs: n }, violations });

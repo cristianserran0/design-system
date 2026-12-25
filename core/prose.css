@@ -1,5 +1,6 @@
-/* Long-form content. Elements are styled by what they are and where
-   they sit -- no classes needed in the markup:
+/* Prose: an article's own elements (headings, paragraphs, lists, figures,
+   quotations, facts), inside .prose. They are styled by what they are and
+   where they sit -- no classes needed in the markup:
 
      <header>  h1 (in an <hgroup> with a line under it), then lead paragraphs
      h2        section title          h3  heading      h4  subheading
@@ -7,6 +8,7 @@
      p         body; inside the page header or .overview it is a lead
      figure    an image; .wide lets it bleed past the column
      dl.facts  the key facts of a project, as a grid
+     blockquote  a quotation, its text in a <p>
 
    Text styles are listed in tokens/type.css. */
 

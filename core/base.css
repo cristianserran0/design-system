@@ -1,4 +1,4 @@
-/* Reset and bare elements: what any element looks like anywhere on
+/* Base: what a bare element looks like anywhere on
    the site, before a context (prose, a component) says otherwise. */
 
 @layer reset {

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What a check answers with --json",
+  "description": "check-tokens, check-contrast, and snapshot. Exit codes: 0 passed, 1 violations, 2 the check could not run.",
+  "type": "object",
+  "required": ["check", "version", "status", "violations", "notes"],
+  "properties": {
+    "check": { "enum": ["tokens", "contrast", "snapshot"] },
+    "version": { "type": "string", "description": "The version of csds that ran." },
+    "status": { "enum": ["passed", "violations", "error"], "description": "error: the check did not run, so it says nothing about the code." },
+    "summary": { "type": "object", "description": "What was looked at. Its names differ by check." },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "found", "message", "fix"],
+        "properties": {
+          "code": {
+            "description": "Stable: a program can rely on it.",
+            "enum": ["raw-colour", "raw-size", "raw-easing", "raw-type", "raw-z-index", "custom-property", "unknown-token", "style-block", "style-attribute", "low-contrast-text", "low-contrast-shape", "page-missing", "page-new", "render-differs"]
+          },
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 1 },
+          "found": { "type": "string", "description": "What breaks the rule: a declaration, a pair of tokens, or a page." },
+          "message": { "type": "string" },
+          "fix": { "type": "string" },
+          "scheme": { "enum": ["light", "dark"], "description": "contrast" },
+          "ratio": { "type": "number", "description": "contrast" },
+          "needs": { "type": "number", "description": "contrast" },
+          "changes": { "type": "array", "items": { "type": "string" }, "description": "snapshot" }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "description": "Worth knowing; never a failure.",
+      "items": {
+        "type": "object",
+        "required": ["code", "message", "fix"],
+        "properties": { "code": { "type": "string" }, "names": { "type": "array", "items": { "type": "string" } }, "message": { "type": "string" }, "fix": { "type": "string" } }
+      }
+    },
+    "error": {
+      "type": "object",
+      "description": "Only when status is error.",
+      "required": ["code", "message", "fix"],
+      "properties": {
+        "code": { "enum": ["bad-argument", "no-such-folder", "no-such-file", "no-build", "no-browser", "no-output", "self-test-failed", "crashed"] },
+        "message": { "type": "string" },
+        "fix": { "type": "string" }
+      }
+    }
+  }
+}
