@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- A list in a dropdown scrolls past eight rows, whichever app it is in (`--menu-max`). The
+  half row at its end says there is more.
+- `behaviour/dropdown.js`: a dropdown opens with its chosen row in view.
+- `--chat-list-max` is gone: `--menu-max` does its work.
+
 ## 0.6.0
 
 - `core/components/source.css`: a source, the small link at the end of a sentence that says where

@@ -29,7 +29,11 @@
    window less a margin.
 
    The simplest case is a list of places with the one you are on marked
-   (the page menu, a list of chats). */
+   (the page menu, a list of chats).
+
+   A LONG LIST scrolls on its own past eight rows (--menu-max); what is
+   above and below it in the panel stays in view. It opens with the chosen
+   row in view (behaviour/dropdown.js). */
 
 @layer components {
   .dropdown {
@@ -44,6 +48,17 @@
     background: var(--bg-dropdown);
     color: var(--text-default);
     box-shadow: var(--shadow-overlay);
+  }
+  .dropdown .menu {
+    max-height: var(--menu-max);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    /* it scrolls, so it clips: room for a row's focus ring inside its
+       edges, taken back outside them so nothing else moves */
+    margin: calc(-1 * var(--focus-room));
+    padding: var(--focus-room);
   }
   /* a group's name at the top needs no room above it */
   .dropdown > .menu-label:first-child { margin-top: var(--space-1); }

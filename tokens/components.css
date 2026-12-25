@@ -95,6 +95,11 @@
   --code-pad-inline:    0.1875rem; /* 3px */
   --code-block-pad:     0.375rem;  /* 6px */
 
+  /* A list in a dropdown scrolls past eight rows. The half row at its end
+     says there is more. In a low window it stops at half the height. */
+  --menu-rows:          8.5;
+  --menu-max:           min(calc(var(--menu-rows) * var(--control-sm) + 8 * var(--space-1) + var(--focus-room)), 50vh);
+
   /* the chat's conversation */
   --chat-measure:        37.5rem;  /* 600px: the conversation and the input never get wider */
   --modal-measure:       var(--chat-measure);   /* an app's modal, likewise (a piece's card sets its own) */
@@ -103,7 +108,6 @@
   --chat-block-gap:      var(--space-3);  /* 12px between an answer's blocks: paragraphs, lists, code, tables, cards */
   --chat-part-gap:       var(--space-6);  /* 24px before a heading or a rule: a new part of the answer */
   --chat-card-thumb:     3rem;            /* 48px: a case study's image on a card under an answer */
-  --chat-list-max:       50vh;            /* the list of chats scrolls past half the window */
   /* the thinking step's light: the line's colour, brighter in the middle, passing across */
   --shimmer-text:        linear-gradient(90deg, var(--text-subtle) 0% 40%, var(--text-strong) 50%, var(--text-subtle) 60% 100%);
   --shimmer-size:        300% 100%;

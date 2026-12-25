@@ -14,7 +14,7 @@ Plain CSS in layers, with every value in one place and no framework.
 | `core/` | What any app can use: `base`, `prose`, the components (`button`, `field`, `dropdown`, `modal`, `tooltip`, …) and `workspace/`, the apps on screen and their navigation. |
 | `scoped/` | Built to the same rules, but used by one app so far. Each file says which in its opening comment, and moves to `core/` when a second app needs it. |
 | `icons/` | The icon set as data, drawn by `core/components/Icon.astro`. |
-| `behaviour/` | The scripts the components need: tooltips, the mode button, the side menu, the scrollbar. They know nothing of any app. |
+| `behaviour/` | The scripts the components need: tooltips, dropdowns, the mode button, the side menu, the scrollbar. They know nothing of any app. |
 | `scripts/` | The checks that hold the system to its rules. |
 | `mcp/` | The system for a coding agent: a local MCP server. |
 
