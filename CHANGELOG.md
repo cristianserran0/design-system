@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- A drop-down with several lists scrolls as one panel, so a group's label moves with its
+  options. Before, each list scrolled on its own under a label that stayed.
+- Two rules for labels: only where there is more than one list (`menu-label-alone`), and never
+  pinned.
+
 ## 0.8.1
 
 - A drop-down's list scrolls to the panel's own edge where it is the first or last thing in it.

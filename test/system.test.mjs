@@ -82,7 +82,7 @@ test('the button contract holds for a snippet', () => {
 test('rules: each has a level and a why, and every check it names exists', () => {
   const all = components().flatMap((c) => c.rules.map((r) => ({ ...r, file: c.file })));
   const lint = fs.readFileSync(path.join(ROOT, 'scripts/lib/lint.mjs'), 'utf8');
-  assert.ok(all.length >= 6, `${all.length} rules read`);
+  assert.ok(all.length >= 8, `${all.length} rules read`);
   for (const r of all) {
     assert.ok(r.rule.length > 20 && r.why.length > 20, `${r.file}: ${r.rule}`);
     for (const code of r.checks) assert.ok(lint.includes(`'${code}'`), `${r.file} names ${code}, which nothing checks`);
@@ -101,6 +101,10 @@ test('a menu\'s search, by the number of its rows', () => {
   assert.deepEqual(codes(menu(from - 1, search)), ['should menu-search-early']);
   assert.deepEqual(codes(menu(0, search).replace('</ul>', '{rows}</ul>')), []);
   assert.deepEqual(codes(menu(from, search.replace(/ aria-label="[^"]*"/, ''))), ['must field-name']);
+  // a label only tells one group from another
+  const group = (name) => `<p class="menu-label">${name}</p><ul class="menu"><li><a class="menu-item" href="/"><span>A</span></a></li></ul>`;
+  assert.deepEqual(codes(`<div class="dropdown" popover>${group('One')}</div>`), ['should menu-label-alone']);
+  assert.deepEqual(codes(`<div class="dropdown" popover>${group('One')}${group('Two')}</div>`), []);
   // the system's own example keeps to its own rules
   const c = components().find((x) => x.name === 'dropdown');
   assert.ok(c.markup.some((m) => /menu-search/.test(m)));

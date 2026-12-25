@@ -7,7 +7,6 @@
        <strong>Its name</strong> <small>a line about it</small>   choices are about
      </header>
      <div class="menu-separator" role="separator"></div>
-     <p class="menu-label">A group's name</p>                  optional
      <ul class="menu">
        <li><a class="menu-item" href="…" aria-current="page"> <svg …/> <span>A place</span> </a></li>
        <li><button type="button" class="menu-item"> <svg …/> <span>An action</span> </button></li>
@@ -35,8 +34,18 @@
    above and below it in the panel stays in view. It opens with the chosen
    row in view (behaviour/dropdown.js).
 
-   WITH A SEARCH, which a list turns on by having one. It comes first, in
-   place of the list's label:
+   SEVERAL GROUPS are several lists, each with its label over it, and then
+   the panel scrolls as one, so a label moves with its options:
+
+   <div class="dropdown" popover>
+     <p class="menu-label" id="a">Pages</p>
+     <ul class="menu" aria-labelledby="a"> <li><a class="menu-item" href="…"><span>About</span></a></li> </ul>
+     <p class="menu-label" id="b">Projects</p>
+     <ul class="menu" aria-labelledby="b"> <li><a class="menu-item" href="…"><span>Dibs</span></a></li> </ul>
+   </div>
+
+   WITH A SEARCH, which a list turns on by having one. It comes first, over
+   a single list:
 
    <div class="dropdown" popover>
      <div class="menu-search">
@@ -53,6 +62,13 @@
    with <mark>. data-active is the row that Enter opens from the field.
 
    RULES
+     should  Label a list only where there is more than one. A list alone has
+             its name in aria-label. [menu-label-alone]
+             Why: a label tells one group from another. Over the only one it
+             says what the button and the rows already say.
+     should  Let a label scroll with its options, and don't pin it.
+             Why: pinned, it takes the room of a row from the few that show,
+             and rows are cut under it with nothing to mark the edge.
      should  Turn the search on from --menu-search-min rows, and leave it
              off below that. [menu-search-missing, menu-search-early]
              Why: that is twice what shows at once. With fewer, looking is
@@ -104,6 +120,20 @@
     margin-bottom: calc(-1 * var(--space-2));
     padding-bottom: var(--space-2);
     scroll-padding-bottom: var(--space-2);
+  }
+  /* Several groups: the panel scrolls, not each list, and takes the labels
+     along. It is as tall as one long list would make it. */
+  .dropdown:has(> .menu ~ .menu) {
+    max-height: calc(var(--menu-max) + var(--space-2));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    scroll-padding-block: var(--space-2);
+  }
+  .dropdown:has(> .menu ~ .menu) > .menu {
+    max-height: none;
+    overflow: visible;
   }
   /* ---- the search ---- */
   .menu-search {
