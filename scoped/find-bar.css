@@ -1,0 +1,100 @@
+/* Find bar: finds words in what one app shows, and goes from one to the next.
+
+   <div class="find-bar" role="search" aria-label="Find in chat">
+     <svg …/>
+     <input class="field" data-type="ghost" type="search" placeholder="Find in chat" aria-label="Find in chat">
+     <span class="find-count" role="status">2 of 7</span>
+     <button type="button" class="button" data-type="ghost" data-has-text="false" aria-label="Previous match"> <svg …/> </button>
+     <button type="button" class="button" data-type="ghost" data-has-text="false" aria-label="Next match"> <svg …/> </button>
+     <button type="button" class="button" data-type="ghost" data-has-text="false" aria-label="Close find"> <svg …/> </button>
+   </div>
+
+   A row under the app's header, over what it searches: hidden until asked
+   for, and it makes room for itself, so it covers nothing. It has no line
+   under it, as the header has none. Hiding it with `hidden` plays the way out.
+
+   What is found is marked with the browser's own highlights, which change
+   nothing in the page (CSS.highlights): "find" for every match, a tint and an
+   underline, and "find-current" for the one you are on, in the action colour.
+
+   Enter goes to the next match, Shift+Enter to the one before, and after the
+   last comes the first. Escape closes it.
+
+   RULES
+     should  Offer it where the content is longer than its app and other apps
+             are on the page. With one app, the browser's own find is enough.
+             Why: the browser counts what is in the other apps too.
+     must    Leave Cmd+F and Ctrl+F to the browser.
+             Why: people press them to search the whole page.
+     should  Find everything that can be read there, not only a part of it.
+             Why: a word in plain sight that isn't found looks like a mistake.
+     should  Keep the match you are on in view, away from the edges.
+             Why: at an edge the words around it are cut off or faded.
+
+   Level: scoped (the assistant). One app uses it; it moves to core/ when a second does. */
+
+@layer components {
+  .find-bar {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+    box-sizing: border-box;
+    height: calc(var(--control-sm) + var(--space-2));
+    padding: 0 var(--space-3) var(--space-2);
+    transition: height var(--duration-fast) var(--ease-enter),
+                opacity var(--duration-fast) var(--ease-enter),
+                display var(--duration-fast) allow-discrete;
+  }
+  .find-bar[hidden] {
+    display: none;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+  @starting-style {
+    .find-bar:not([hidden]) { height: 0; opacity: 0; }
+  }
+  /* its icon over the field's start, so pressing it is pressing the field */
+  .find-bar > svg {
+    position: absolute;
+    top: calc((var(--control-sm) - var(--icon-size)) / 2);
+    left: calc(var(--space-3) + var(--control-pad-sm));
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: var(--text-subtle);
+    pointer-events: none;
+    transition: color var(--duration-interaction) var(--ease-standard);
+  }
+  .find-bar:focus-within > svg { color: var(--text-strong); }
+  .find-bar .field {
+    flex: 1;
+    min-width: 0;
+    padding-left: calc(var(--control-pad-sm) + var(--icon-size) + var(--space-1) + var(--space-half) - var(--border-hairline));
+    appearance: none;
+  }
+  .find-bar .field::-webkit-search-cancel-button { display: none; }
+  .find-bar .button { flex: none; }
+  .find-count {
+    flex: none;
+    padding-inline: var(--space-1);
+    color: var(--text-subtle);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* the strong ink whatever it was written in: a link's blue is 3.8:1 on
+     the tint in a sent message, in dark mode */
+  ::highlight(find) {
+    background-color: var(--fill-selected);
+    color: var(--text-strong);
+    text-decoration: underline var(--border-accent) var(--mark);
+  }
+  ::highlight(find-current) {
+    background-color: var(--bg-action);
+    color: var(--text-on-action);
+  }
+}

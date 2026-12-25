@@ -75,6 +75,8 @@ const TEXT = [
   // the chosen menu item: its label on its tint, at rest and hovered
   ['--text-selected', '--bg-base+--fill-selected'], ['--text-selected', '--bg-dropdown+--fill-selected'],   // and a picked chip, in a dialog
   ['--text-selected', '--bg-base+--fill-selected+--state-hovered'],
+  // a word that was found (find-bar.css), on an app and in a sent message
+  ['--text-strong', '--bg-base+--fill-selected'], ['--text-strong', '--bg-base+--fill-subtle+--fill-selected'],
   // a switch's thumb while off: ink on the input fill (a shape; passes as text too)
   ['--text-default', '--bg-base+--fill-input'],
   // what is typed in a field (and a chat's input), and its placeholder

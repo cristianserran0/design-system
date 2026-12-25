@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0
+
+- A find bar (`scoped/find-bar.css`): finds words in what one app shows, with the matches
+  marked by the browser's own highlights. With its rules.
+
 ## 0.10.1
 
 - A rule for a menu's search: it looks only in what the rows show.
