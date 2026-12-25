@@ -3,6 +3,9 @@
    <textarea class="field" rows="3" aria-label="…"></textarea>
    <input class="field" type="text">
 
+     data-type        outlined (default) | ghost
+                      ghost: no edge, no fill, no ring. What is around it
+                      frames it, and shows that it has focus.
      data-background  subtle (default): the see-through input fill, takes
                       on the surface behind it
                       opaque: the app's own colour, on grey or imagery
@@ -26,7 +29,14 @@
    (a step lighter): --shadow-field and --fill-input.
 
    32px tall for one line, like every control. The focus ring is the
-   site-wide one (base.css). Its corners are the 8px every control has. */
+   site-wide one (base.css). Its corners are the 8px every control has.
+
+   RULES
+     should  Use ghost only on a surface that already frames it: the search
+             of a menu. In a form, use outlined.
+             Why: with no edge, only its place says it can be typed in.
+     must    Give it a name: a <label>, or aria-label. [field-name]
+             Why: a placeholder goes away once something is typed. */
 
 @layer components {
   .field {
@@ -46,6 +56,16 @@
 
   .field[data-background="opaque"]      { background-color: var(--bg-base); }
   .field[data-background="transparent"] { background-color: transparent; box-shadow: none; }   /* no surface of its own to carve */
+
+  /* (the edge is see-through, not gone: the size is the same, and it shows
+     where the system forces its own colours) */
+  .field[data-type="ghost"] {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    caret-color: var(--mark);
+  }
+  .field[data-type="ghost"]:focus-visible { outline: none; }
 
   .field[aria-invalid="true"] { border-color: var(--status-danger); }
 

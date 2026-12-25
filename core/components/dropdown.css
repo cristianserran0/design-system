@@ -33,7 +33,37 @@
 
    A LONG LIST scrolls on its own past eight rows (--menu-max); what is
    above and below it in the panel stays in view. It opens with the chosen
-   row in view (behaviour/dropdown.js). */
+   row in view (behaviour/dropdown.js).
+
+   WITH A SEARCH, which a list turns on by having one. It comes first, in
+   place of the list's label:
+
+   <div class="dropdown" popover>
+     <div class="menu-search">
+       <svg …/> <input class="field" data-type="ghost" type="search" placeholder="Search chats" aria-label="Search chats">
+       <button type="button" class="button" data-type="ghost" data-size="xs" data-has-text="false" aria-label="Clear search"> <svg …/> </button>
+     </div>
+     <ul class="menu"> <!-- the rows that match --> <li class="menu-empty">No chats found</li> </ul>
+   </div>
+
+   The menu opens with the cursor in it, except on touch, where the keyboard
+   would cover the list (behaviour/dropdown.js). The list keeps its height
+   while rows come and go. The app does the
+   finding, since it knows what is worth looking in, and marks what matched
+   with <mark>. data-active is the row that Enter opens from the field.
+
+   RULES
+     should  Turn the search on from --menu-search-min rows, and leave it
+             off below that. [menu-search-missing, menu-search-early]
+             Why: that is twice what shows at once. With fewer, looking is
+             quicker than typing, and a search says there is more than there is.
+     should  Leave it off, however long the list, where the order means
+             something: the sections of a page, the steps of a task.
+             Why: that list is read to see what there is, not to find a name.
+     must    Say when nothing matches (.menu-empty), and say how many do in a
+             role="status". Why: the change is silent to a screen reader.
+     must    Keep what is not one of the rows (New chat) outside the list.
+             Why: a search would hide it. */
 
 @layer components {
   .dropdown {
@@ -60,6 +90,64 @@
     margin: calc(-1 * var(--focus-room));
     padding: var(--focus-room);
   }
+  /* ---- the search ---- */
+  .menu-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    /* the line under it is as long as the list's own box */
+    margin: 0 calc(-1 * var(--focus-room)) var(--space-1);
+    padding: 0 var(--focus-room) var(--space-1);
+    border-bottom: var(--border-hairline) solid var(--border-subtle);
+  }
+  /* its icon and its words start where the rows' do */
+  .menu-search > svg {
+    position: absolute;
+    top: calc((var(--control-sm) - var(--icon-size)) / 2);
+    left: calc(var(--focus-room) + var(--control-pad-sm));
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: var(--text-subtle);
+    pointer-events: none;
+    transition: color var(--duration-interaction) var(--ease-standard);
+  }
+  .menu-search:focus-within > svg { color: var(--text-strong); }
+  .menu-search .field {
+    min-width: 0;
+    padding-left: calc(var(--control-pad-sm) + var(--icon-size) + var(--space-1) + var(--space-half) - var(--border-hairline));
+    appearance: none;
+  }
+  .menu-search .field::-webkit-search-cancel-button { display: none; }   /* it has its own */
+  .menu-search .button {
+    flex: none;
+    transition: opacity var(--duration-interaction) var(--ease-standard),
+                visibility var(--duration-interaction);
+  }
+  .menu-search .field:placeholder-shown ~ .button { opacity: 0; visibility: hidden; }
+  /* rows come and go, the panel stays as it is */
+  .dropdown:has(> .menu-search) > .menu {
+    align-content: start;
+    height: var(--menu-max);
+  }
+  .menu-empty {
+    padding: var(--space-1) var(--control-pad-sm);
+    color: var(--text-subtle);
+    font: var(--type-control);
+    letter-spacing: var(--type-ui-tracking);
+    transition: opacity var(--duration-fast) var(--ease-enter);
+  }
+  @starting-style { .menu-empty { opacity: 0; } }
+  /* what matched, in the row's own colour */
+  .menu-item mark {
+    background: none;
+    color: inherit;
+    font-weight: var(--weight-semibold);
+  }
+  .menu-item[data-active]:not([aria-current]) {
+    background-color: var(--state-hovered-tint);
+    color: var(--text-strong);
+  }
+
   /* a group's name at the top needs no room above it */
   .dropdown > .menu-label:first-child { margin-top: var(--space-1); }
 

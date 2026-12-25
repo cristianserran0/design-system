@@ -87,6 +87,19 @@ export function lintMarkup(text) {
   return out;
 }
 
+/* A dropdown's search, by the number of its rows (dropdown.css, RULES). Rows a
+   template or a comment stands for can't be counted: then nothing is said. */
+const SEARCH_FROM = +(TOKENS.get('--menu-search-min') || {}).value;
+function searchInMenu(text, from, el, add) {
+  let depth = 1, end = text.length;
+  for (const m of text.slice(from).matchAll(new RegExp(`<(/?)${el}(?=[\\s>])`, 'g'))) if (!(depth += m[1] ? -1 : 1)) { end = from + m.index; break; }
+  const inside = text.slice(from, end), has = /class="menu-search"/.test(inside);
+  if (/[{]|<!--/.test(inside)) return;
+  const rows = Math.max(0, ...[...inside.matchAll(/<ul class="menu"[^>]*>([\s\S]*?)<\/ul>/g)].map((u) => (u[1].match(/class="menu-item"/g) || []).length));
+  if (has && rows < SEARCH_FROM) add('menu-search-early', `a search over ${rows} rows`, `Leave it out below ${SEARCH_FROM} rows (--menu-search-min).`, 'should');
+  if (!has && rows >= SEARCH_FROM) add('menu-search-missing', `${rows} rows and no search`, `From ${SEARCH_FROM} rows (--menu-search-min) add a .menu-search, unless their order means something.`, 'should');
+}
+
 /** Markup against the components' own contracts: for a snippet, not for a
     codebase, whose templates are not plain HTML. */
 export function lintUse(text) {
@@ -95,9 +108,12 @@ export function lintUse(text) {
   for (const m of text.matchAll(/<([a-zA-Z][\w-]*)((?:\s+[\w:-]+(?:=(?:"[^"]*"|'[^']*'|\{[^}]*\}|[^\s>]+))?)*)\s*\/?>/g)) {
     const [tag, el, raw] = m, line = text.slice(0, m.index).split('\n').length;
     const attrs = Object.fromEntries([...raw.matchAll(/([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|(\S+)))?/g)].map((a) => [a[1], a[2] ?? a[3] ?? a[4] ?? '']));
-    const add = (code, message, fix) => out.push({ code, line, found: tag.slice(0, 200), message, fix });
+    const add = (code, message, fix, level = 'must') => out.push({ code, level, line, found: tag.slice(0, 200), message, fix });
     for (const cls of (attrs.class || '').split(/\s+/)) {
       const c = byClass.get(cls);
+      if (cls === 'field' && !attrs['aria-label'] && !attrs['aria-labelledby'] && !(attrs.id && text.includes(`for="${attrs.id}"`)))
+        add('field-name', 'a field with no name', 'Add a <label for="…">, or aria-label="…". A placeholder is not a name.');
+      if (cls === 'dropdown') searchInMenu(text, m.index + tag.length, el, add);
       for (const [name, values] of Object.entries(c ? c.options : {}))
         if (name in attrs && !values.includes(attrs[name])) add('unknown-option', `${cls} has no ${name}="${attrs[name]}"`, `One of: ${values.join(', ')}.`);
       if (cls !== 'button') continue;

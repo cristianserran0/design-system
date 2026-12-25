@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0
+
+- A dropdown's list can have a search (`.menu-search`), which it turns on by having one. The
+  list keeps its height while rows come and go.
+- `field` has a ghost type, for a surface that already frames it.
+- `RULES` in a component's opening comment: when to use it and when not, each a must or a
+  should, with why. `get_component` gives them as data, and `check_snippet` finds what can be
+  told from markup: `field-name`, `menu-search-missing`, `menu-search-early`.
+- `--menu-search-min`: 16 rows, read by the rule, the check, and the app.
+
 ## 0.7.0
 
 - A list in a dropdown scrolls past eight rows, whichever app it is in (`--menu-max`). The

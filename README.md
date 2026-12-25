@@ -26,12 +26,23 @@ Plain CSS in layers, with every value in one place and no framework.
 - Text meets 4.5:1 and shapes 3:1, in light and dark. The contrast check reads computed values from a real browser, not parsed CSS.
 - The system reads nothing from the apps that use it.
 
+## How a component says when to use it
+
+Its file opens with what it is, the markup it expects, and, where there is a choice to make, `RULES`:
+
+- **must**: without it the component is wrong. **should**: right unless there is a reason not to.
+- Each has its **why**, so a case nobody thought of can still be judged.
+- A number in a rule is a token (`--menu-search-min`), so the rule, the check, and the app read the same one.
+- What a program can tell is checked, and the rule names the check in brackets. The rest is for a reader.
+
+The text is written once, there. The MCP server gives it to a coding agent as it is, and as data.
+
 ## Using it
 
 Install from a tag:
 
 ```
-npm install github:cristianserran0/design-system#v0.6.0
+npm install github:cristianserran0/design-system#v0.8.0
 ```
 
 Import the tokens first, then the files you need, in an order that keeps the layers (the site's own entry is [`src/styles/index.css`](https://github.com/cristianserran0/cristianserrano.ar/blob/master/src/styles/index.css)). Declare the layers once, before the imports:
@@ -79,7 +90,7 @@ claude mcp add csds -- node node_modules/csds/mcp/server.mjs
 | Tool | |
 |---|---|
 | `list_components` | Every component, and what it is for |
-| `get_component` | One component: its markup, options, stylesheet, script, and tokens |
+| `get_component` | One component: its markup, options, rules, stylesheet, script, and tokens |
 | `check_snippet` | A piece of CSS or HTML against the rules, with the token to use for each thing it finds |
 
 What it says is read from each component's opening comment, the token files, and the rules `check-tokens` enforces, so there is no second description to keep up to date. It does not judge how something looks, and it does not measure contrast. [One session with it](docs/mcp-session.md), with nothing else to go by.

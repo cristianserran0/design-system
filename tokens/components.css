@@ -98,6 +98,7 @@
   /* A list in a dropdown scrolls past eight rows. The half row at its end
      says there is more. In a low window it stops at half the height. */
   --menu-rows:          8.5;
+  --menu-search-min:   16;     /* rows: from here a list should have a search (dropdown.css) */
   --menu-max:           min(calc(var(--menu-rows) * var(--control-sm) + 8 * var(--space-1) + var(--focus-room)), 50vh);
 
   /* the chat's conversation */

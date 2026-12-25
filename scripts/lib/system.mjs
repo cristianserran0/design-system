@@ -65,6 +65,7 @@ export function components() {
       tokens: [...new Set([...rules.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]))].sort(),
       classes: [...new Set([...rules.matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]))].sort(),
       options: options(contract, rules),
+      rules: guidance(contract),
       scripts: [...new Set([...contract.matchAll(/behaviour\/([\w-]+\.js)/g)].map((m) => `behaviour/${m[1]}`))],
     };
   });
@@ -76,6 +77,18 @@ function options(contract) {
   for (const m of contract.matchAll(/^\s*(data-[\w-]+)\s{2,}((?:[\w-]+(?: \(default\))?\s*\|\s*)+[\w-]+(?: \(default\))?)\s*$/gm))
     out[m[1]] = m[2].split('|').map((v) => v.replace('(default)', '').trim());
   return out;
+}
+/* When to use it and when not, from the contract's RULES: { level, rule, why,
+   checks }. `level` is "must" (without it the component is wrong) or "should"
+   (right unless there is a reason, which is then said). `checks` are the codes
+   lint.mjs reports it under: none means only a reader can tell. */
+function guidance(contract) {
+  const block = (/^RULES\n([\s\S]*?)(?=\n\s*\n|$(?![\s\S]))/m.exec(contract) || [])[1] || '';
+  return [...block.matchAll(/^ {2}(must|should) +([\s\S]*?)(?=^ {2}(?:must|should) |$(?![\s\S]))/gm)].map(([, level, raw]) => {
+    const text = raw.replace(/\s+/g, ' ').trim(), codes = /\s*\[([a-z, -]+)\]/.exec(text);
+    const [rule, why = ''] = text.replace(codes ? codes[0] : '', '').split(/\s*Why: /);
+    return { level, rule, why, checks: codes ? codes[1].split(/,\s*/) : [] };
+  });
 }
 export const structure = () => read('STRUCTURE.md');
 

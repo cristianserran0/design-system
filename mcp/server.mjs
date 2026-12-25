@@ -18,7 +18,7 @@ const COMPONENTS = components(), TOKENS = tokens();
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const LAYERS = 'tokens, reset, base, prose, layout, components';
 
-const INSTRUCTIONS = `csds, a design system in plain CSS. Before writing a control, look for it with list_components, then read it with get_component: use its markup as written, and add no CSS for what it already does. For new CSS, every value is var(--token) (no colours, lengths, durations, or z-indexes), rules go inside @layer components, and a class names what a thing is, never how it looks. Text is font: var(--type-…) with letter-spacing: var(--type-…-tracking). Run check_snippet on what you wrote, and again after fixing it.`;
+const INSTRUCTIONS = `csds, a design system in plain CSS. Before writing a control, look for it with list_components, then read it with get_component: use its markup as written, and add no CSS for what it already does. For new CSS, every value is var(--token) (no colours, lengths, durations, or z-indexes), rules go inside @layer components, and a class names what a thing is, never how it looks. Text is font: var(--type-…) with letter-spacing: var(--type-…-tracking). A component's rules say when to use it: "must" is a requirement; "should" is the right choice unless there is a reason, and then say the reason. Run check_snippet on what you wrote, and again after fixing it.`;
 
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const TOOLS = [
@@ -29,7 +29,7 @@ const TOOLS = [
   },
   {
     name: 'get_component', title: 'Read a component', annotations: READ,
-    description: 'One component: the markup it expects, its options and states, when not to use it, the stylesheet to import, the script it needs, if any, and the tokens it reads with their values.',
+    description: 'One component: the markup it expects, its options and states, its rules (when to use it and when not, each with why), the stylesheet to import, the script it needs, if any, and the tokens it reads with their values.',
     inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'A name from list_components, for example "button".' } }, required: ['name'], additionalProperties: false },
   },
   {
@@ -62,7 +62,7 @@ const call = {
     const uses = c.tokens.map((n) => ({ name: n, value: (TOKENS.get(n) || {}).value || null }));
     const out = {
       name: c.name, level: c.level, import: `csds/${c.file}`, scripts: c.scripts.map((s) => `csds/${s}`),
-      description: c.contract, markup: c.markup, options: c.options, tokens: uses,
+      description: c.contract, markup: c.markup, options: c.options, rules: c.rules, tokens: uses,
     };
     return ok([
       `# ${c.name} (${c.level})`, c.contract,
@@ -81,7 +81,7 @@ const call = {
     const read = html ? 'html' : 'css';
     if (!violations.length && !html && !/[\w-]+\s*:/.test(css)) return no('There is no CSS declaration or HTML tag in that.');
     return ok(violations.length
-      ? `${violations.length} to fix (read as ${read}):\n` + violations.map((v) => `- line ${v.line}, ${v.code}: ${v.found}\n  ${v.message}. ${v.fix}`).join('\n')
+      ? `${violations.length} to fix (read as ${read}):\n` + violations.map((v) => `- line ${v.line}, ${v.code}${v.level === 'should' ? ' (should)' : ''}: ${v.found}\n  ${v.message}. ${v.fix}`).join('\n')
       : `Nothing to fix (read as ${read}). How it looks, and its contrast, were not checked.`,
     { language: read, status: violations.length ? 'violations' : 'passed', violations });
   },

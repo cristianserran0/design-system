@@ -79,6 +79,34 @@ test('the button contract holds for a snippet', () => {
   assert.deepEqual(lintCss('.a { border-radius: 8px }').map((v) => v.fix), ['Use var(--radius-md).']);
 });
 
+test('rules: each has a level and a why, and every check it names exists', () => {
+  const all = components().flatMap((c) => c.rules.map((r) => ({ ...r, file: c.file })));
+  const lint = fs.readFileSync(path.join(ROOT, 'scripts/lib/lint.mjs'), 'utf8');
+  assert.ok(all.length >= 6, `${all.length} rules read`);
+  for (const r of all) {
+    assert.ok(r.rule.length > 20 && r.why.length > 20, `${r.file}: ${r.rule}`);
+    for (const code of r.checks) assert.ok(lint.includes(`'${code}'`), `${r.file} names ${code}, which nothing checks`);
+  }
+  // a RULES block nobody can read as data would fail silently
+  for (const c of components()) if (/^RULES$/m.test(c.contract)) assert.equal(c.rules.length, c.contract.match(/^ {2}(must|should) /gm).length, c.file);
+});
+
+test('a menu\'s search, by the number of its rows', () => {
+  const from = +tokens().get('--menu-search-min').value;
+  const menu = (n, search = '') => `<div class="dropdown" popover><div></div>${search}<ul class="menu">${'<li><button type="button" class="menu-item"><span>A</span></button></li>'.repeat(n)}</ul></div>`;
+  const search = '<div class="menu-search"><input class="field" data-type="ghost" type="search" aria-label="Search chats"></div>';
+  const codes = (html) => lintUse(html).map((v) => `${v.level} ${v.code}`);
+  assert.deepEqual(codes(menu(from - 1)), []); assert.deepEqual(codes(menu(from, search)), []);
+  assert.deepEqual(codes(menu(from)), ['should menu-search-missing']);
+  assert.deepEqual(codes(menu(from - 1, search)), ['should menu-search-early']);
+  assert.deepEqual(codes(menu(0, search).replace('</ul>', '{rows}</ul>')), []);
+  assert.deepEqual(codes(menu(from, search.replace(/ aria-label="[^"]*"/, ''))), ['must field-name']);
+  // the system's own example keeps to its own rules
+  const c = components().find((x) => x.name === 'dropdown');
+  assert.ok(c.markup.some((m) => /menu-search/.test(m)));
+  for (const m of c.markup) assert.deepEqual(codes(m), []);
+});
+
 test('the MCP server: the handshake, three tools, and a wrong name it can recover from', () => {
   const ask = (...messages) => spawnSync(process.execPath, [path.join(ROOT, 'mcp/server.mjs')], { encoding: 'utf8', input: messages.map((m) => (typeof m === 'string' ? m : JSON.stringify({ jsonrpc: '2.0', ...m }))).join('\n') + '\n' })
     .stdout.trim().split('\n').map((l) => JSON.parse(l));
