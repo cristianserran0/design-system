@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+
+- A rule for a menu's search: it looks only in what the rows show.
+
 ## 0.10.0
 
 - A control that can't be used now can say why: `aria-disabled="true"` with an

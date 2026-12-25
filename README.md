@@ -42,7 +42,7 @@ The text is written once, there. The MCP server gives it to a coding agent as it
 Install from a tag:
 
 ```
-npm install github:cristianserran0/design-system#v0.10.0
+npm install github:cristianserran0/design-system#v0.10.1
 ```
 
 Import the tokens first, then the files you need, in an order that keeps the layers (the site's own entry is [`src/styles/index.css`](https://github.com/cristianserran0/cristianserrano.ar/blob/master/src/styles/index.css)). Declare the layers once, before the imports:

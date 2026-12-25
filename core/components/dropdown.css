@@ -58,8 +58,7 @@
    The menu opens with the cursor in it, except on touch, where the keyboard
    would cover the list (behaviour/dropdown.js). The list keeps its height
    while rows come and go. The app does the
-   finding, since it knows what is worth looking in, and marks what matched
-   with <mark>. data-active is the row that Enter opens from the field.
+   finding, and marks what matched with <mark>. data-active is the row that Enter opens from the field.
 
    RULES
      should  Label a list only where there is more than one. A list alone has
@@ -76,6 +75,9 @@
      should  Leave it off, however long the list, where the order means
              something: the sections of a page, the steps of a task.
              Why: that list is read to see what there is, not to find a name.
+     should  Look only in what the rows show.
+             Why: people type to narrow the rows they see. One that stays for
+             something hidden in it looks like a mistake.
      must    Say when nothing matches (.menu-empty), and say how many do in a
              role="status". Why: the change is silent to a screen reader.
      must    Keep what is not one of the rows (New chat) outside the list.
