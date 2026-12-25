@@ -112,6 +112,7 @@ export function lintUse(text) {
     const [tag, el, raw] = m, line = text.slice(0, m.index).split('\n').length;
     const attrs = Object.fromEntries([...raw.matchAll(/([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|(\S+)))?/g)].map((a) => [a[1], a[2] ?? a[3] ?? a[4] ?? '']));
     const add = (code, message, fix, level = 'must') => out.push({ code, level, line, found: tag.slice(0, 200), message, fix });
+    if ('disabled' in attrs && attrs['aria-description']) add('reason-unreachable', 'a reason on a control that takes no focus', 'Use aria-disabled="true" in place of disabled, and ignore the press.');
     for (const cls of (attrs.class || '').split(/\s+/)) {
       const c = byClass.get(cls);
       if (cls === 'field' && !attrs['aria-label'] && !attrs['aria-labelledby'] && !(attrs.id && text.includes(`for="${attrs.id}"`)))

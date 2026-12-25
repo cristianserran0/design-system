@@ -20,11 +20,31 @@
    asked for, and never closer than 8px to the window's edge. 240px wide
    at most, and three lines.
 
+   A CONTROL THAT CAN'T BE USED NOW says why, in the same place:
+
+     <button type="button" class="menu-item" aria-disabled="true" aria-description="20 chats at most. Delete one to start another."> <span>New chat</span> </button>
+
+   The reason is shown instead of the name, and at once when the control is
+   pressed, so touch has it too. Whoever has the control ignores the press.
+
+   What the script draws:
+
      <div class="tooltip" popover="manual" aria-hidden="true">
        <span>Ask AI</span> <kbd class="shortcut">⌘K</kbd>
      </div>
 
-   Hidden from screen readers: the control's name already says it. */
+   Hidden from screen readers: the control's name already says it.
+
+   RULES
+     should  Say why a control can't be used, where people still need to see
+             it. Leave the reason out where it is already written beside it.
+             Why: a faded control alone looks broken, or like a mistake of theirs.
+     should  Say what would make it work again, if they can do it.
+             Why: a reason with no way on is only a longer "no".
+     must    Give the reason to a control with aria-disabled="true", not to
+             one with disabled. [reason-unreachable]
+             Why: a disabled control takes no focus and no press, so the
+             reason never shows to a keyboard or on touch. */
 
 @layer components {
   .button[data-has-text="false"] { position: relative; }

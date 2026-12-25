@@ -28,6 +28,8 @@
      data-tone="danger"    it destroys something: the label and icon in the
                            danger colour, the row's tints in it too
      disabled              faded (base.css), and no hover or pressed state
+     aria-disabled="true"  the same, but still reached by the keyboard, so it
+                           can say why in a tooltip (tooltip.css)
      <small> in the label  a second, quieter line saying what it does
 
    A row the full width of its list, 32px tall like every control, with
@@ -83,7 +85,8 @@
     text-align: start;
     cursor: pointer;
   }
-  .menu-item:disabled { cursor: default; }
+  .menu-item:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+  .menu-item[aria-disabled="true"] > * { opacity: var(--opacity-disabled); }   /* its parts, so the focus ring stays whole */
   .menu-item[hidden] { display: none; }
   /* a second line under the label: what the item does. The leading icon
      stays with the label's line; the second line starts under the label. */
@@ -137,19 +140,19 @@
   }
   /* hover and pressed: a colour, so it can fade (the chosen item keeps its tint) */
   @media (hover: hover) {
-    .menu-item:hover:not([aria-current], :disabled) { background-color: var(--state-hovered-tint); }
+    .menu-item:hover:not([aria-current], :disabled, [aria-disabled="true"]) { background-color: var(--state-hovered-tint); }
     /* under the pointer the label steps up from default to strong */
-    .menu-item:hover:not([aria-current], :disabled, [data-tone="danger"]) { color: var(--text-strong); }
+    .menu-item:hover:not([aria-current], :disabled, [aria-disabled="true"], [data-tone="danger"]) { color: var(--text-strong); }
   }
-  .menu-item:active:not([aria-current], :disabled) { background-color: var(--state-pressed-tint); }
+  .menu-item:active:not([aria-current], :disabled, [aria-disabled="true"]) { background-color: var(--state-pressed-tint); }
 
   /* destructive: the danger colour says so before it is pressed, and the
      row's tints are in it too */
   .menu-item[data-tone="danger"] { color: var(--text-danger); }
   @media (hover: hover) {
-    .menu-item[data-tone="danger"]:hover:not([aria-current], :disabled) { background-color: var(--fill-danger); }
+    .menu-item[data-tone="danger"]:hover:not([aria-current], :disabled, [aria-disabled="true"]) { background-color: var(--fill-danger); }
   }
-  .menu-item[data-tone="danger"]:active:not([aria-current], :disabled) { background-color: var(--state-pressed-danger); }
+  .menu-item[data-tone="danger"]:active:not([aria-current], :disabled, [aria-disabled="true"]) { background-color: var(--state-pressed-danger); }
 
   /* a line between groups of items */
   .menu-separator {

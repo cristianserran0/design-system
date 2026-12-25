@@ -8,10 +8,13 @@
    along a row of controls. On keyboard focus it shows at once. The pointer
    can move onto it without it closing, and Escape closes it until the
    control is left (WCAG 1.4.13). None on touch, on a disabled control, or
-   while the menu its button opens is showing. */
+   while the menu its button opens is showing.
+
+   A control that can't be used now (aria-disabled, with an aria-description)
+   shows that reason instead, and at once when pressed: so also on touch. */
 (function () {
   if (!HTMLElement.prototype.showPopover) return;
-  var SELECTOR = '.button[data-has-text="false"], [data-tooltip]';
+  var SELECTOR = '.button[data-has-text="false"], [data-tooltip], [aria-disabled="true"][aria-description]';
   var EDGE = 8, LEAVE = 100;   // px kept from the window's edge; ms to cross from a control to its tooltip
   var root = document.documentElement;
   var on = null, tip = null, waiting = null, next = null, leaving = null, dismissed = null, lastShown = -Infinity;
@@ -28,9 +31,11 @@
       (!el.checkVisibility || el.checkVisibility());
   }
 
+  function reason(el) { return el.getAttribute('aria-disabled') === 'true' && el.getAttribute('aria-description') || ''; }
   function write() {
-    var text = on.getAttribute('data-tooltip-text') || on.getAttribute('aria-label') || '';
-    var keys = on.getAttribute('data-shortcut');
+    var why = reason(on);
+    var text = why || on.getAttribute('data-tooltip-text') || on.getAttribute('aria-label') || '';
+    var keys = !why && on.getAttribute('data-shortcut');
     var name = document.createElement('span');
     name.textContent = text;
     tip.replaceChildren(name);
@@ -85,7 +90,7 @@
     place();
     tip.offsetWidth;   // drawn clear once, so it fades in
     tip.setAttribute('data-shown', '');
-    renamed.observe(el, { attributes: true, attributeFilter: ['aria-label', 'data-tooltip-text', 'data-shortcut'] });
+    renamed.observe(el, { attributes: true, attributeFilter: ['aria-label', 'data-tooltip-text', 'data-shortcut', 'aria-disabled', 'aria-description'] });
     watch();
   }
   function hide() {
@@ -130,6 +135,14 @@
   });
   document.addEventListener('focusout', function (event) {
     if (on && event.target === on && !on.matches(':hover')) hide();
+  });
+
+  document.addEventListener('click', function (event) {
+    var el = find(event.target);
+    if (el && reason(el)) show(el);
+  });
+  document.addEventListener('pointerdown', function (event) {
+    if (on && !on.contains(event.target) && !tip.contains(event.target)) hide();
   });
 
   document.addEventListener('keydown', function (event) {

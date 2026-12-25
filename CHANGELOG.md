@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0
+
+- A control that can't be used now can say why: `aria-disabled="true"` with an
+  `aria-description`, shown as its tooltip, and at once when pressed (so on touch too).
+  A menu item takes `aria-disabled`, as a button did.
+- Rules for it in `tooltip.css`; `check_snippet` finds a reason on a natively disabled
+  control (`reason-unreachable`).
+
 ## 0.9.0
 
 - A drop-down with several lists scrolls as one panel, so a group's label moves with its

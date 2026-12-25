@@ -82,13 +82,18 @@ test('the button contract holds for a snippet', () => {
 test('rules: each has a level and a why, and every check it names exists', () => {
   const all = components().flatMap((c) => c.rules.map((r) => ({ ...r, file: c.file })));
   const lint = fs.readFileSync(path.join(ROOT, 'scripts/lib/lint.mjs'), 'utf8');
-  assert.ok(all.length >= 8, `${all.length} rules read`);
+  assert.ok(all.length >= 11, `${all.length} rules read`);
   for (const r of all) {
     assert.ok(r.rule.length > 20 && r.why.length > 20, `${r.file}: ${r.rule}`);
     for (const code of r.checks) assert.ok(lint.includes(`'${code}'`), `${r.file} names ${code}, which nothing checks`);
   }
   // a RULES block nobody can read as data would fail silently
   for (const c of components()) if (/^RULES$/m.test(c.contract)) assert.equal(c.rules.length, c.contract.match(/^ {2}(must|should) /gm).length, c.file);
+});
+
+test('a reason is only on a control that can be reached', () => {
+  assert.deepEqual(lintUse('<button type="button" class="menu-item" disabled aria-description="Why"><span>New chat</span></button>').map((v) => v.code), ['reason-unreachable']);
+  for (const m of components().find((x) => x.name === 'tooltip').markup) assert.deepEqual(lintUse(m), []);
 });
 
 test('a menu\'s search, by the number of its rows', () => {
