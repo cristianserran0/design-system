@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0
+
+- **Breaking:** an icon is named for what it draws, not for its job. 18 take Solar's own names,
+  so any other icon of the set can be added under the name it already has: `home` is `home-2`,
+  `about` `user`, `cv` `document-text`, `page` `file-text`, `contact` `letter`, `system`
+  `monitor`, `dark` `moon`, `light` `sun-2`, `more` `menu-dots`, `success` `check-circle`,
+  `info` `info-circle`, `important` `danger-triangle`, `danger` `danger-circle`, `layers`
+  `layers-minimalistic`, `people` `users-group-rounded`, `share` `upload-minimalistic`, `trash`
+  `trash-bin-minimalistic`, and `chat` `chat-square`. No drawing changed.
+- The system's own drawings have names Solar does not use: `check` is `tick`, `pin` `pushpin`,
+  `target` `crosshair`, `partly` `wave`, `answer` `chat-text`, `control` `pointer`, and
+  `text-ask` `text-sparkle`.
+
 ## 0.11.0
 
 - A find bar (`scoped/find-bar.css`): finds words in what one app shows, with the matches
