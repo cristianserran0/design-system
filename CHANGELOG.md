@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2
+
+Built on 0.6.1, for a site still on it. The same fix is in 0.12.2.
+
+- The mode (dark, light, or the system's) follows the last choice on a page brought back with the
+  browser's Back, which came back in the mode it was left in (`appearance.js`).
+
 ## 0.6.1
 
 - The app beside keeps the width that was chosen last. A page brought back with the browser's Back

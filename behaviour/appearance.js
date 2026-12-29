@@ -48,5 +48,11 @@
     fade.finished.then(done, done);
     function done() { d.removeAttribute('mode-changing'); }
   });
+  // Back or Forward can bring a page out of the browser's memory in the mode
+  // it was left in: the one chosen since, on another page, is read again.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    try { apply(localStorage.getItem('scheme') || 'system'); } catch (err) {}
+  });
   name();
 })();
