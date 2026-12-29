@@ -166,21 +166,29 @@
       w = Math.round(Math.min(l.max, Math.max(l.min, w)));
       d.style.setProperty('--beside-width', w + 'px');
       describe(w);
-      if (save && name) store(window.localStorage, name + '-width', String(w));
+      if (!save) return;
+      kept = w;
+      if (name) store(window.localStorage, name + '-width', String(w));
     };
-    // Has the visitor chosen a width? Only then is there a value of ours on
-    // <html> to keep within the limits. Otherwise the width is the
-    // stylesheet's default, which may follow the window: it must be left
-    // alone, not measured and pinned (measuring it at load also raced the
-    // stylesheet and pinned whatever width it had at that instant).
-    var chosen = function () { return d.style.getPropertyValue('--beside-width') !== ''; };
-    var fit = function () { if (chosen()) setWidth(width(), false); else describe(width()); };
+    // The width the visitor chose, 0 for none. Only a chosen one is ours to
+    // keep within the limits. Otherwise the width is the stylesheet's
+    // default, which may follow the window: it must be left alone, not
+    // measured and pinned (measuring it at load also raced the stylesheet
+    // and pinned whatever width it had at that instant). It is fitted from
+    // the choice, not from what is on screen, so a window made small and
+    // then large again gives the chosen width back.
+    var kept = parseFloat(d.style.getPropertyValue('--beside-width')) || 0;
+    var fit = function () {
+      if (kept) { setWidth(kept, false); return; }
+      d.style.removeProperty('--beside-width');
+      describe(width());
+    };
     var reset = function () {
       var a = readingAnchor();
-      d.style.removeProperty('--beside-width');
+      kept = 0;
       if (name) store(window.localStorage, name + '-width', null);
+      fit();
       keepPlace(a);
-      describe(width());
     };
 
     var drag = null;
@@ -230,6 +238,13 @@
     // A smaller window may no longer fit a saved width: re-fit it (unsaved).
     window.addEventListener('resize', function () { if (isOpen()) fit(); });
     if (isOpen()) fit();
+    // A page back from the browser's memory (above) has the width it had
+    // then: the one chosen since, on another page, is read again.
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted || !name) return;
+      kept = +read(window.localStorage, name + '-width') || 0;
+      fit();
+    });
   }
 
   window.Workspace = {

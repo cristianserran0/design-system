@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1
+
+- The app beside keeps the width that was chosen last. A page brought back with the browser's Back
+  showed the width it had when it was left; it reads the saved one again (`workspace.js`). A
+  window made small and then large again also returns to the chosen width.
+
 ## 0.12.0
 
 - **Breaking:** an icon is named for what it draws, not for its job. 18 take Solar's own names,
