@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+- The app beside keeps the width that was chosen last. A page brought back with the browser's Back
+  showed the width it had when it was left; it reads the saved one again (`workspace.js`). A
+  window made small and then large again also returns to the chosen width.
+
 ## 0.6.0
 
 - `core/components/source.css`: a source, the small link at the end of a sentence that says where
